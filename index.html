@@ -1861,47 +1861,22 @@
                 wishes: [], letters: [], santaChat: []
             },
             "vlada": {
-                displayName: "Vlada", pass: "Stea319", target: "tim",
+                displayName: "Vlada", pass: "Stea319", target: "antonio",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             },
-            "tim": {
-                displayName: "Tim", pass: "Elfi670", target: "evelina",
+            "antonio": {
+                displayName: "Antonio", pass: "Zapada529", target: "evelina",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             },
             "evelina": {
-                displayName: "Evelina", pass: "Magie516", target: "dima",
+                displayName: "Evelina", pass: "Magie516", target: "tim",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             },
-            "dima": {
-                displayName: "Dima", pass: "Nord382", target: "dana",
-                bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
-            },
-            "alina": {
-                displayName: "Alina", pass: "Glob437", target: "sorin",
-                bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
-            },
-            "sorin": {
-                displayName: "Sorin", pass: "Brad208", target: "daniela",
-                bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
-            },
-            "daniela": {
-                displayName: "Daniela", pass: "Cadou149", target: "beniamin",
-                bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
-            },
-            "beniamin": {
-                displayName: "Beniamin", pass: "Ren691", target: "sabina",
-                bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
-            },
-            "sabina": {
-                displayName: "Sabina", pass: "Fulg754", target: "bogdan",
+            "tim": {
+                displayName: "Tim", pass: "Elfi670", target: "bogdan",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             },
@@ -1910,14 +1885,29 @@
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             },
-            "dana": {
-                displayName: "Dana", pass: "Iarna863", target: "sanecika",
+            "alina": {
+                displayName: "Alina", pass: "Glob437", target: "sabina",
+                bio: { color: "", hobbies: "", want: "", dontWant: "" },
+                wishes: [], letters: [], santaChat: []
+            },
+            "sabina": {
+                displayName: "Sabina", pass: "Fulg754", target: "beniamin",
+                bio: { color: "", hobbies: "", want: "", dontWant: "" },
+                wishes: [], letters: [], santaChat: []
+            },
+            "beniamin": {
+                displayName: "Beniamin", pass: "Ren691", target: "daniela",
+                bio: { color: "", hobbies: "", want: "", dontWant: "" },
+                wishes: [], letters: [], santaChat: []
+            },
+            "daniela": {
+                displayName: "Daniela", pass: "Cadou149", target: "sanecika",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat: []
             }
         };
 
-        let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultUsers));
+        let db = normalizeDB(JSON.parse(localStorage.getItem(STORAGE_KEY)));
         let chatReadState = JSON.parse(localStorage.getItem(CHAT_READ_KEY)) || {};
         let currentUserKey = null;
         let pendingPhotoBase64 = "";
