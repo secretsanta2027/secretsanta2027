@@ -1852,58 +1852,58 @@
         const FIREBASE_BASE_URL = "https://secretsanta-16a4a-default-rtdb.europe-west1.firebasedatabase.app";
         const DB_NODE = "users_v2";
         const STORAGE_KEY = "secretSanta2027_DB_v7_clean";
-        const CHAT_READ_KEY = "secretSanta2027_ChatReadState_v1";
+        const CHAT_READ_KEY = "secretSanta2027_ChatReadState_v2";
 
         const defaultUsers = {
             "sanecika": {
                 displayName: "Sanecika", pass: "Mos842", target: "vlada",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "vlada": {
                 displayName: "Vlada", pass: "Stea319", target: "antonio",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "antonio": {
                 displayName: "Antonio", pass: "Zapada529", target: "evelina",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "evelina": {
                 displayName: "Evelina", pass: "Magie516", target: "tim",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "tim": {
                 displayName: "Tim", pass: "Elfi670", target: "bogdan",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "bogdan": {
                 displayName: "Bogdan", pass: "Sanie925", target: "alina",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "alina": {
                 displayName: "Alina", pass: "Glob437", target: "sabina",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "sabina": {
                 displayName: "Sabina", pass: "Fulg754", target: "beniamin",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "beniamin": {
                 displayName: "Beniamin", pass: "Ren691", target: "daniela",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             },
             "daniela": {
                 displayName: "Daniela", pass: "Cadou149", target: "sanecika",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
-                wishes: [], letters: [], santaChat: []
+                wishes: [], letters: [], santaChat_v2: []
             }
         };
 
@@ -1950,6 +1950,9 @@
             Object.keys(defaultUsers).forEach(k => {
                 const def = defaultUsers[k];
                 const rem = (remoteData && remoteData[k]) ? remoteData[k] : {};
+                const rawLetters = Array.isArray(rem.letters) ? rem.letters : (rem.letters ? Object.values(rem.letters) : []);
+                const validLetters = rawLetters.filter(l => !l.senderKey || Object.prototype.hasOwnProperty.call(defaultUsers, l.senderKey));
+
                 merged[k] = {
                     displayName: def.displayName,
                     pass: def.pass,
@@ -1961,8 +1964,8 @@
                         dontWant: (rem.bio && rem.bio.dontWant !== undefined) ? rem.bio.dontWant : ""
                     },
                     wishes: Array.isArray(rem.wishes) ? rem.wishes : (rem.wishes ? Object.values(rem.wishes) : []),
-                    letters: Array.isArray(rem.letters) ? rem.letters : (rem.letters ? Object.values(rem.letters) : []),
-                    santaChat: Array.isArray(rem.santaChat) ? rem.santaChat : (rem.santaChat ? Object.values(rem.santaChat) : [])
+                    letters: validLetters,
+                    santaChat_v2: Array.isArray(rem.santaChat_v2) ? rem.santaChat_v2 : (rem.santaChat_v2 ? Object.values(rem.santaChat_v2) : [])
                 };
             });
             return merged;
@@ -2297,9 +2300,10 @@
                 const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}/${toKey}/letters.json`);
                 if (res.ok) {
                     const remoteLetters = await res.json();
-                    db[toKey].letters = Array.isArray(remoteLetters)
+                    const rawLetters = Array.isArray(remoteLetters)
                         ? remoteLetters
                         : (remoteLetters ? Object.values(remoteLetters) : []);
+                    db[toKey].letters = rawLetters.filter(l => !l.senderKey || Object.prototype.hasOwnProperty.call(defaultUsers, l.senderKey));
                 }
             } catch (e) {}
 
@@ -2600,13 +2604,13 @@
             const record = getUserReadRecord(currentUserKey);
 
             // Входящие от моего Тайного Санты (senderRole === 'santa')
-            const myChat = db[currentUserKey].santaChat || [];
+            const myChat = db[currentUserKey].santaChat_v2 || [];
             const mySantaIncoming = myChat.filter(m => m.senderRole === 'santa').length;
             const mySantaUnread = Math.max(0, mySantaIncoming - record.mySantaIncomingSeen);
 
             // Входящие от моего подопечного (senderRole === 'recipient')
             const targetKey = db[currentUserKey].target;
-            const targetChat = (targetKey && db[targetKey]) ? (db[targetKey].santaChat || []) : [];
+            const targetChat = (targetKey && db[targetKey]) ? (db[targetKey].santaChat_v2 || []) : [];
             const targetIncoming = targetChat.filter(m => m.senderRole === 'recipient').length;
             const targetUnread = Math.max(0, targetIncoming - record.targetIncomingSeen);
 
@@ -2660,11 +2664,11 @@
             const record = getUserReadRecord(currentUserKey);
 
             if (channel === 'mySanta') {
-                const myChat = db[currentUserKey].santaChat || [];
+                const myChat = db[currentUserKey].santaChat_v2 || [];
                 record.mySantaIncomingSeen = myChat.filter(m => m.senderRole === 'santa').length;
             } else if (channel === 'target') {
                 const targetKey = db[currentUserKey].target;
-                const targetChat = (targetKey && db[targetKey]) ? (db[targetKey].santaChat || []) : [];
+                const targetChat = (targetKey && db[targetKey]) ? (db[targetKey].santaChat_v2 || []) : [];
                 record.targetIncomingSeen = targetChat.filter(m => m.senderRole === 'recipient').length;
             }
 
@@ -2686,12 +2690,12 @@
         function renderAllChats() {
             if (!currentUserKey) return;
 
-            const myChat = db[currentUserKey].santaChat || [];
+            const myChat = db[currentUserKey].santaChat_v2 || [];
             renderChatList('mySantaChatMessages', myChat, 'recipient');
 
             const targetKey = db[currentUserKey].target;
             if (targetKey && db[targetKey]) {
-                const targetChat = db[targetKey].santaChat || [];
+                const targetChat = db[targetKey].santaChat_v2 || [];
                 renderChatList('targetChatMessages', targetChat, 'santa');
             }
 
@@ -2751,17 +2755,17 @@
 
             setSyncIndicator('syncing');
             try {
-                const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}/${chatOwnerKey}/santaChat.json`);
+                const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}/${chatOwnerKey}/santaChat_v2.json`);
                 if (res.ok) {
                     const remoteChat = await res.json();
-                    db[chatOwnerKey].santaChat = Array.isArray(remoteChat)
+                    db[chatOwnerKey].santaChat_v2 = Array.isArray(remoteChat)
                         ? remoteChat
                         : (remoteChat ? Object.values(remoteChat) : []);
                 }
             } catch (e) {}
 
-            if (Array.isArray(db[chatOwnerKey].santaChat) && db[chatOwnerKey].santaChat[msgIndex]) {
-                db[chatOwnerKey].santaChat.splice(msgIndex, 1);
+            if (Array.isArray(db[chatOwnerKey].santaChat_v2) && db[chatOwnerKey].santaChat_v2[msgIndex]) {
+                db[chatOwnerKey].santaChat_v2.splice(msgIndex, 1);
                 renderAllChats();
                 await syncUserToCloud(chatOwnerKey);
             }
@@ -2782,23 +2786,23 @@
             setSyncIndicator('syncing');
 
             try {
-                const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}/${recipientKey}/santaChat.json`);
+                const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}/${recipientKey}/santaChat_v2.json`);
                 if (res.ok) {
                     const remoteChat = await res.json();
-                    db[recipientKey].santaChat = Array.isArray(remoteChat)
+                    db[recipientKey].santaChat_v2 = Array.isArray(remoteChat)
                         ? remoteChat
                         : (remoteChat ? Object.values(remoteChat) : []);
                 }
             } catch (e) {}
 
-            if (!Array.isArray(db[recipientKey].santaChat)) {
-                db[recipientKey].santaChat = [];
+            if (!Array.isArray(db[recipientKey].santaChat_v2)) {
+                db[recipientKey].santaChat_v2 = [];
             }
 
             const now = new Date();
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-            db[recipientKey].santaChat.push({
+            db[recipientKey].santaChat_v2.push({
                 senderRole: senderRole,
                 text: text,
                 time: timeStr
