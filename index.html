@@ -607,6 +607,9 @@
             justify-content: space-between;
             gap: 10px;
         }
+        .chat-text {
+            white-space: pre-wrap;
+        }
         .chat-del-btn {
             background: none;
             border: none;
@@ -626,6 +629,7 @@
         .chat-input-row {
             display: flex;
             gap: 8px;
+            align-items: flex-end;
         }
         .chat-input-field {
             flex: 1;
@@ -636,10 +640,16 @@
             color: #fff;
             font-family: inherit;
             font-size: 14px;
+            line-height: 1.4;
             outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 150px;
+            overflow-y: auto;
         }
         .chat-input-field:focus { border-color: var(--gold); }
         .chat-send-btn {
+            height: 44px;
             padding: 0 16px;
             border-radius: 12px;
             border: none;
@@ -648,6 +658,7 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.2s;
+            flex-shrink: 0;
         }
         .chat-send-btn:hover { background: #fcd34d; transform: scale(1.03); }
 
@@ -1482,7 +1493,7 @@
                 <div class="chat-box-container" style="margin-top:0;" onclick="markChatAsRead('mySanta')">
                     <div class="chat-messages-scroll" id="mySantaChatMessages"></div>
                     <div class="chat-input-row">
-                        <input type="text" id="mySantaChatInput" class="chat-input-field" placeholder="Răspunde-i lui Secret Santa..." onfocus="markChatAsRead('mySanta')" onkeypress="if(event.key==='Enter') sendChatMessage('toMySanta')">
+                        <textarea id="mySantaChatInput" class="chat-input-field" rows="1" placeholder="Răspunde-i lui Secret Santa... (Shift+Enter = rând nou)" onfocus="markChatAsRead('mySanta')" oninput="autoResizeChatInput(this)" onkeydown="handleChatKeydown(event, 'toMySanta')"></textarea>
                         <button class="chat-send-btn" onclick="sendChatMessage('toMySanta')" title="Trimite"><i class="fa-solid fa-paper-plane"></i></button>
                     </div>
                 </div>
@@ -1809,7 +1820,7 @@
                         </div>
                         <div class="chat-messages-scroll" id="targetChatMessages"></div>
                         <div class="chat-input-row">
-                            <input type="text" id="targetChatInput" class="chat-input-field" placeholder="Scrie o întrebare anonimă..." onfocus="markChatAsRead('target')" onkeypress="if(event.key==='Enter') sendChatMessage('toTarget')">
+                            <textarea id="targetChatInput" class="chat-input-field" rows="1" placeholder="Scrie o întrebare anonimă... (Shift+Enter = rând nou)" onfocus="markChatAsRead('target')" oninput="autoResizeChatInput(this)" onkeydown="handleChatKeydown(event, 'toTarget')"></textarea>
                             <button class="chat-send-btn" onclick="sendChatMessage('toTarget')" title="Trimite"><i class="fa-solid fa-paper-plane"></i></button>
                         </div>
                     </div>
@@ -1860,7 +1871,7 @@
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat_v2: []
             },
-           "vlada": {
+            "vlada": {
                 displayName: "Vlada", pass: "Stea319", target: "daniela",
                 bio: { color: "", hobbies: "", want: "", dontWant: "" },
                 wishes: [], letters: [], santaChat_v2: []
@@ -2731,7 +2742,7 @@
                         <span>${senderLabel} • ${msg.time || ''}</span>
                         ${deleteBtnHtml}
                     </div>
-                    <div>${escapeHtml(msg.text)}</div>
+                    <div class="chat-text">${escapeHtml(msg.text)}</div>
                 `;
                 container.appendChild(div);
             });
@@ -2766,6 +2777,18 @@
             }
         }
 
+        function autoResizeChatInput(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+        }
+
+        function handleChatKeydown(e, direction) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage(direction);
+            }
+        }
+
         async function sendChatMessage(direction) {
             if (!currentUserKey) return;
 
@@ -2778,6 +2801,7 @@
             const senderRole = isToTarget ? 'santa' : 'recipient';
 
             inputEl.value = '';
+            inputEl.style.height = 'auto';
             setSyncIndicator('syncing');
 
             try {
@@ -2795,7 +2819,9 @@
             }
 
             const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+            const clockStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const timeStr = `${dateStr}, ${clockStr}`;
 
             db[recipientKey].santaChat_v2.push({
                 senderRole: senderRole,
