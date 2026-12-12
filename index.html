@@ -163,6 +163,11 @@
             color: var(--gold);
             letter-spacing: 1px;
         }
+        .loader-eta {
+            font-size: 11px;
+            color: #9ab0cc;
+            margin-top: -6px;
+        }
 
         /* ====== 0. ФИКСИРОВАННЫЙ ФОН ====== */
         .bg-fixed-layer {
@@ -918,36 +923,37 @@
 
         .globe-ornament {
             position: absolute;
-            width: 56px;
-            height: 56px;
+            width: 48px;
+            height: 48px;
+            margin-left: -24px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fffdf5;
-            font-size: 14px;
+            font-size: 13px;
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            transform-origin: 50% -14px;
+            transform-origin: 50% -12px;
             scale: 1;
             transition: scale 0.35s ease;
             z-index: 6;
-            animation: pendulumSwing 4.2s ease-in-out infinite alternate;
+            animation: pendulumSwing 4.5s ease-in-out infinite alternate;
             will-change: transform;
         }
         .globe-ornament i {
-            margin-top: 8px;
+            margin-top: 7px;
             text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
             z-index: 2;
         }
         .globe-string {
             position: absolute;
-            top: -16px;
+            top: -15px;
             left: 50%;
             transform: translateX(-50%);
             width: 1.5px;
-            height: 18px;
+            height: 16px;
             background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), #fde68a 60%, #b45309);
             pointer-events: none;
             z-index: -1;
@@ -962,16 +968,16 @@
             bottom: -14px;
             left: 50%;
             transform: translateX(-50%);
-            max-width: 88px;
+            max-width: 78px;
             overflow: hidden;
             text-overflow: ellipsis;
             background: linear-gradient(180deg, rgba(16, 28, 52, 0.94), rgba(8, 15, 30, 0.96));
             border: 1px solid rgba(244, 211, 126, 0.72);
             color: var(--gold-bright);
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 700;
             letter-spacing: 0.2px;
-            padding: 2px 7px;
+            padding: 1.5px 6px;
             border-radius: 999px;
             white-space: nowrap;
             pointer-events: none;
@@ -1169,8 +1175,8 @@
             .section-header h2 { font-size: 24px; }
 
             .my-tree-stage { max-width: 300px; height: 390px; }
-            .globe-ornament { width: 46px; height: 46px; font-size: 12px; }
-            .globe-sender-tag { font-size: 8px; max-width: 74px; padding: 1.5px 6px; }
+            .globe-ornament { width: 40px; height: 40px; margin-left: -20px; font-size: 11px; }
+            .globe-sender-tag { font-size: 7.5px; max-width: 66px; padding: 1.5px 5px; }
 
             .svg-gift-container { width: 220px; height: 220px; }
 
@@ -1198,6 +1204,7 @@
                 <div class="loader-progress-bar" id="loaderBar"></div>
             </div>
             <div class="loader-percent" id="loaderPercent">0%</div>
+            <div class="loader-eta" id="loaderEta">Timp estimat: ~3 sec.</div>
         </div>
     </div>
 
@@ -1603,20 +1610,21 @@
         let pendingPhotoBase64 = "";
         let selectedOrbColor = "orb-red";
         let isTargetRevealed = false;
+        let lastRenderedLettersHash = "";
 
         const treeSlots = [
-            { top: "24%", left: "43%" },
-            { top: "36%", left: "31%" },
-            { top: "37%", left: "55%" },
-            { top: "49%", left: "23%" },
-            { top: "50%", left: "43%" },
-            { top: "49%", left: "62%" },
-            { top: "62%", left: "17%" },
-            { top: "63%", left: "35%" },
-            { top: "63%", left: "53%" },
-            { top: "62%", left: "69%" },
-            { top: "74%", left: "26%" },
-            { top: "74%", left: "60%" }
+            { top: "22%", left: "50%" },
+            { top: "34%", left: "37%" },
+            { top: "34%", left: "63%" },
+            { top: "47%", left: "27%" },
+            { top: "48%", left: "50%" },
+            { top: "47%", left: "73%" },
+            { top: "62%", left: "18%" },
+            { top: "63%", left: "39%" },
+            { top: "63%", left: "61%" },
+            { top: "62%", left: "82%" },
+            { top: "75%", left: "33%" },
+            { top: "75%", left: "67%" }
         ];
 
         function shakeSnowglobe() {
@@ -1776,6 +1784,7 @@
                 errBox.style.display = 'none';
                 currentUserKey = loginRaw;
                 isTargetRevealed = false;
+                lastRenderedLettersHash = "";
                 openProfileScreen();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
@@ -1817,6 +1826,7 @@
         function logout() {
             currentUserKey = null;
             isTargetRevealed = false;
+            lastRenderedLettersHash = "";
             document.getElementById('loginInput').value = '';
             document.getElementById('passInput').value = '';
             resetLetterForm();
@@ -2043,6 +2053,14 @@
             const layer = document.getElementById('treeOrnamentsLayer');
             const letters = db[currentUserKey].letters || [];
             const hintEl = document.getElementById('myGlobesHint');
+
+            const unlockTime = new Date("Jan 1, 2027 00:00:00").getTime();
+            const isUnlocked = Date.now() >= unlockTime;
+
+            const currentHash = JSON.stringify(letters) + "|" + isUnlocked;
+            if (currentHash === lastRenderedLettersHash) return;
+            lastRenderedLettersHash = currentHash;
+
             layer.innerHTML = '';
 
             if (letters.length === 0) {
@@ -2052,16 +2070,13 @@
 
             hintEl.innerHTML = `Globurile tale (<strong>${letters.length}</strong>). Apasă pe un glob pentru a vedea scrisoarea!`;
 
-            const unlockTime = new Date("Jan 1, 2027 00:00:00").getTime();
-            const isUnlocked = Date.now() >= unlockTime;
-
             letters.forEach((letter, idx) => {
                 const slot = treeSlots[idx % treeSlots.length];
                 const orb = document.createElement('div');
                 orb.className = `globe-ornament ${letter.color || 'orb-red'}`;
                 orb.style.top = slot.top;
                 orb.style.left = slot.left;
-                orb.style.animationDelay = `${(idx * 0.35) % 2.2}s`;
+                orb.style.animationDelay = `${(idx * 0.4) % 2.5}s`;
                 orb.innerHTML = `
                     <span class="globe-string"></span>
                     <i class="fa-solid ${isUnlocked ? 'fa-envelope-open-text' : 'fa-lock'}"></i>
@@ -2209,7 +2224,7 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // ====== 8. БЫСТРЫЙ СНЕГОПАД (ЗАПУСКАЕТСЯ ПОСЛЕ ПРЕЛОАДЕРА + ПАУЗА В ФОНЕ) ======
+        // ====== 8. БЫСТРЫЙ СНЕГОПАД ======
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
         let flakes = [];
@@ -2637,12 +2652,14 @@
 
             const bar = document.getElementById('loaderBar');
             const pct = document.getElementById('loaderPercent');
+            const eta = document.getElementById('loaderEta');
             const status = document.getElementById('loaderStatus');
             const preloader = document.getElementById('preloader');
 
-            const totalTasks = assets.length + 1; // 11 картинок + шрифты
+            const totalTasks = assets.length + 1;
             let completed = 0;
             let finished = false;
+            const startTime = performance.now();
 
             const statusMessages = [
                 "Se pregătește magia Crăciunului...",
@@ -2657,6 +2674,16 @@
                 const percent = Math.min(100, Math.round((completed / totalTasks) * 100));
                 if (bar) bar.style.width = percent + '%';
                 if (pct) pct.innerText = percent + '%';
+
+                if (eta) {
+                    if (completed >= totalTasks) {
+                        eta.innerText = "Încărcat complet ✨";
+                    } else {
+                        const elapsedSec = (performance.now() - startTime) / 1000;
+                        const remaining = Math.max(1, Math.ceil((elapsedSec / completed) * (totalTasks - completed)));
+                        eta.innerText = `Timp estimat: ~${remaining} sec.`;
+                    }
+                }
 
                 if (status) {
                     const msgIdx = Math.min(statusMessages.length - 1, Math.floor((percent / 100) * statusMessages.length));
@@ -2676,14 +2703,12 @@
                 }
             }
 
-            // 1. Ждём шрифты
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(updateProgress).catch(updateProgress);
             } else {
                 updateProgress();
             }
 
-            // 2. Загружаем и декодируем каждую картинку в память
             assets.forEach(src => {
                 const img = new Image();
                 img.src = src;
