@@ -21,8 +21,7 @@
             --gold-deep: #b88428;
             --green: #1e6b4b;
             --green-dark: #0d3b27;
-            --glass: rgba(13, 27, 52, 0.58);
-            --ice-border: rgba(215, 236, 255, 0.34);
+            --ice-border: rgba(215, 236, 255, 0.32);
             --text-main: #f6f9ff;
             --text-muted: #bdd0e8;
         }
@@ -33,6 +32,7 @@
             width: 100%;
             overflow-x: hidden;
             background-color: #040b18;
+            scroll-behavior: smooth;
         }
 
         body {
@@ -43,7 +43,7 @@
             position: relative;
         }
 
-        /* Пауза всех фоновых анимаций пока идёт загрузка — ускоряет старт */
+        /* Пауза фоновых анимаций пока идёт загрузка */
         body.is-loading .aurora-bg,
         body.is-loading .santa-sleigh-track,
         body.is-loading .santa-sleigh-img,
@@ -83,9 +83,9 @@
             max-width: 340px;
             padding: 34px 28px;
             border-radius: 26px;
-            background: linear-gradient(155deg, rgba(22, 44, 80, 0.55) 0%, rgba(9, 19, 38, 0.72) 100%);
+            background: linear-gradient(155deg, rgba(22, 44, 80, 0.72) 0%, rgba(9, 19, 38, 0.88) 100%);
             border: 1px solid rgba(244, 211, 126, 0.42);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(244, 211, 126, 0.12);
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
             text-align: center;
         }
 
@@ -154,7 +154,6 @@
             height: 100%;
             border-radius: 999px;
             background: linear-gradient(90deg, #d97706, #f4d37e, #fff4c8);
-            box-shadow: 0 0 14px rgba(244, 211, 126, 0.7);
             transition: width 0.25s ease-out;
         }
         .loader-percent {
@@ -194,6 +193,7 @@
                 radial-gradient(ellipse 52% 38% at 78% 24%, rgba(52, 211, 153, 0.16) 0%, transparent 68%);
             animation: auroraDrift 14s ease-in-out infinite alternate;
             will-change: opacity;
+            transform: translateZ(0);
         }
 
         @keyframes auroraDrift {
@@ -207,6 +207,7 @@
             width: 100%; height: 100%;
             pointer-events: none;
             z-index: 3;
+            transform: translateZ(0);
         }
 
         /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ ====== */
@@ -216,6 +217,7 @@
             overflow: hidden;
             pointer-events: none;
             z-index: 2;
+            transform: translateZ(0);
         }
 
         .santa-sleigh-track {
@@ -255,7 +257,7 @@
             position: fixed;
             top: 0;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translateX(-50%) translateZ(0);
             width: 80%;
             max-width: 1120px;
             z-index: 30;
@@ -293,7 +295,7 @@
             100% { filter: brightness(1.22) saturate(1.35) hue-rotate(0deg); }
         }
 
-        /* ====== ВЕРХНИЙ HUD ====== */
+        /* ====== ВЕРХНИЙ HUD (БЕЗ ТЯЖЁЛОГО BLUR ДЛЯ ПЛАВНОГО СКРОЛЛА) ====== */
         .top-hud-bar {
             position: fixed;
             top: 22px; left: 0;
@@ -305,6 +307,7 @@
             gap: 10px;
             z-index: 35;
             pointer-events: none;
+            transform: translateZ(0);
         }
 
         .hud-left-group {
@@ -318,8 +321,8 @@
         .logout-btn,
         .sync-badge,
         .atmosphere-btn {
-            background: rgba(11, 23, 44, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(10, 21, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             color: #eef4ff;
             padding: 7px 14px;
             border-radius: 999px;
@@ -329,25 +332,23 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-            transition: 0.22s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
         }
 
         .logout-btn {
             display: none;
             cursor: pointer;
-            background: rgba(153, 27, 27, 0.65);
+            background: rgba(153, 27, 27, 0.82);
             border-color: rgba(244, 211, 126, 0.45);
         }
-        .logout-btn:hover { background: rgba(185, 28, 28, 0.9); transform: translateY(-1px); }
+        .logout-btn:hover { background: rgba(185, 28, 28, 0.95); transform: translateY(-1px); }
 
         .atmosphere-btn { cursor: pointer; }
         .atmosphere-btn i { color: var(--gold); }
         .atmosphere-btn:hover {
             border-color: var(--gold);
-            background: rgba(244, 211, 126, 0.18);
+            background: rgba(28, 48, 84, 0.92);
             transform: translateY(-1px);
         }
 
@@ -373,7 +374,6 @@
             border-radius: 999px;
             font-size: 11px;
             font-weight: 700;
-            box-shadow: 0 0 14px rgba(217, 56, 72, 0.65);
             animation: badgePulse 1.7s infinite ease-in-out;
         }
         .unread-pill.visible { display: inline-flex; }
@@ -381,7 +381,6 @@
             width: 7px; height: 7px;
             border-radius: 50%;
             background: var(--gold-bright);
-            box-shadow: 0 0 6px var(--gold-bright);
         }
 
         .hud-unread-alert {
@@ -397,7 +396,6 @@
             font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 0 18px rgba(200, 35, 51, 0.6);
             animation: badgePulse 1.6s infinite ease-in-out;
         }
         .hud-unread-alert.visible { display: inline-flex; }
@@ -428,16 +426,14 @@
         .corner-timer {
             pointer-events: auto;
             margin-left: auto;
-            background: rgba(11, 23, 44, 0.84);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(10, 21, 42, 0.9);
             border: 1px solid rgba(244, 211, 126, 0.45);
             border-radius: 999px;
             padding: 6px 16px;
             display: flex;
             align-items: center;
             gap: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
             flex-shrink: 0;
         }
         .timer-caption {
@@ -460,25 +456,23 @@
             padding: 118px 20px 115px;
             position: relative;
             z-index: 10;
-            animation: screenFade 0.45s ease-out;
+            animation: screenFade 0.4s ease-out;
         }
         .screen.active { display: flex; }
         @keyframes screenFade {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ====== СКАЗОЧНАЯ КАРТОЧКА ====== */
+        /* ====== СКАЗОЧНАЯ КАРТОЧКА (ОПТИМИЗИРОВАНА ПОД ПЛАВНЫЙ СКРОЛЛ) ====== */
         .glass-card {
             position: relative;
-            background: linear-gradient(155deg, rgba(22, 44, 80, 0.62) 0%, rgba(10, 22, 43, 0.74) 100%);
-            backdrop-filter: blur(9px);
-            -webkit-backdrop-filter: blur(9px);
-            border: 1px solid rgba(220, 238, 255, 0.34);
+            background: linear-gradient(155deg, rgba(18, 36, 68, 0.86) 0%, rgba(9, 19, 38, 0.91) 100%);
+            border: 1px solid rgba(220, 238, 255, 0.3);
             border-radius: 26px;
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.56),
-                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+                0 14px 32px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.24);
             padding: 28px;
             overflow: hidden;
             contain: layout style;
@@ -490,10 +484,10 @@
             border-radius: 26px;
             padding: 1.5px;
             background: linear-gradient(135deg,
-                rgba(255, 244, 200, 0.78) 0%,
-                rgba(255, 255, 255, 0.2) 28%,
-                rgba(255, 255, 255, 0.06) 55%,
-                rgba(244, 211, 126, 0.6) 100%);
+                rgba(255, 244, 200, 0.72) 0%,
+                rgba(255, 255, 255, 0.16) 28%,
+                rgba(255, 255, 255, 0.05) 55%,
+                rgba(244, 211, 126, 0.55) 100%);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -507,7 +501,7 @@
             border-radius: 20px;
             pointer-events: none;
             z-index: 1;
-            opacity: 0.48;
+            opacity: 0.45;
             background-image:
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23f4d37e' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cpath d='M11 40 C11 20 20 11 40 11' opacity='0.75'/%3E%3Cg transform='translate(28,28) scale(0.55)' stroke='%23fff4c8' stroke-width='1.8'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg transform='scale(-1,1) translate(-110,0)' fill='none' stroke='%23f4d37e' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cpath d='M11 40 C11 20 20 11 40 11' opacity='0.75'/%3E%3Cg transform='translate(28,28) scale(0.55)' stroke='%23fff4c8' stroke-width='1.8'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
@@ -546,7 +540,6 @@
             height: 100%;
             object-fit: contain;
             display: block;
-            filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.65));
             transition: transform 0.25s ease;
         }
         .snowglobe-3d-wrap:hover .snowglobe-img {
@@ -575,7 +568,7 @@
             font-size: 42px;
             font-weight: 400;
             color: var(--gold-bright);
-            text-shadow: 0 2px 20px rgba(244, 211, 126, 0.55), 0 4px 12px rgba(0, 0, 0, 0.6);
+            text-shadow: 0 2px 16px rgba(244, 211, 126, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6);
             margin-bottom: 8px;
         }
         .main-title::before,
@@ -585,7 +578,6 @@
             font-family: 'Montserrat', sans-serif;
             font-size: 16px;
             color: var(--gold-bright);
-            text-shadow: 0 0 12px var(--gold);
             animation: sparklePulse 2.2s infinite ease-in-out alternate;
         }
         .main-title::before { left: -24px; top: 14px; font-size: 13px; }
@@ -616,14 +608,12 @@
             border: 1px solid rgba(220, 238, 255, 0.28);
             background: rgba(255, 255, 255, 0.08);
             color: #fff; font-size: 16px; font-family: inherit;
-            outline: none; transition: 0.25s;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+            outline: none; transition: border-color 0.2s, background 0.2s;
         }
         .styled-input::placeholder { color: rgba(210, 226, 248, 0.55); }
         .styled-input:focus {
             border-color: var(--gold);
             background: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 0 18px rgba(244, 211, 126, 0.28);
         }
 
         .btn-festive {
@@ -635,10 +625,8 @@
             color: #fff; font-family: inherit; font-weight: 800; font-size: 14.5px;
             text-transform: uppercase; letter-spacing: 1px;
             cursor: pointer;
-            box-shadow:
-                0 10px 28px rgba(179, 28, 42, 0.55),
-                inset 0 1px 2px rgba(255, 245, 200, 0.55);
-            transition: 0.22s ease; margin-top: 8px;
+            box-shadow: 0 8px 20px rgba(179, 28, 42, 0.45);
+            transition: transform 0.2s ease, filter 0.2s ease; margin-top: 8px;
             overflow: hidden;
         }
         .btn-festive::before,
@@ -647,7 +635,6 @@
             position: absolute;
             color: var(--gold-bright);
             font-size: 12px;
-            text-shadow: 0 0 8px #fff;
             pointer-events: none;
             animation: sparklePulse 2s infinite alternate;
         }
@@ -691,10 +678,10 @@
             position: relative;
             font-family: 'Pacifico', cursive;
             font-size: 28px; color: var(--gold-bright); font-weight: 400;
-            text-shadow: 0 2px 16px rgba(244, 211, 126, 0.45);
+            text-shadow: 0 2px 14px rgba(244, 211, 126, 0.4);
         }
         .section-pill-tag {
-            background: rgba(10, 22, 43, 0.55);
+            background: rgba(10, 22, 43, 0.65);
             border: 1px solid rgba(220, 238, 255, 0.24);
             color: #e2eeff;
             padding: 5px 13px;
@@ -718,18 +705,16 @@
             width: 100%; padding: 12px 14px;
             border-radius: 12px;
             border: 1px solid rgba(220, 238, 255, 0.26);
-            background: rgba(10, 22, 43, 0.45);
+            background: rgba(10, 22, 43, 0.55);
             color: #fff;
-            font-family: inherit; font-size: 16px; outline: none; transition: 0.2s;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.24);
+            font-family: inherit; font-size: 16px; outline: none; transition: border-color 0.2s, background 0.2s;
         }
         .bio-input::placeholder, .bio-textarea::placeholder { color: rgba(210, 226, 248, 0.5); }
         .styled-select option { background: #0c1b36; color: #fff; }
         .bio-textarea { resize: vertical; min-height: 78px; }
         .bio-input:focus, .bio-textarea:focus, .styled-select:focus {
             border-color: var(--gold);
-            background: rgba(16, 33, 62, 0.65);
-            box-shadow: 0 0 16px rgba(244, 211, 126, 0.24);
+            background: rgba(16, 33, 62, 0.72);
         }
 
         .btn-save-bio {
@@ -738,8 +723,8 @@
             border: 1.5px solid rgba(244, 211, 126, 0.72);
             border-radius: 13px; color: #fff; font-weight: 700; font-size: 14px;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            box-shadow: 0 8px 24px rgba(23, 92, 64, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-            transition: 0.2s;
+            box-shadow: 0 6px 18px rgba(23, 92, 64, 0.45);
+            transition: transform 0.2s, filter 0.2s;
         }
         .btn-save-bio:hover { filter: brightness(1.08); transform: translateY(-1px); }
         .save-toast { font-size: 13px; color: #6ee7b7; margin-left: 12px; display: none; font-weight: 600; }
@@ -749,7 +734,7 @@
         .wish-text-in {
             flex: 1; min-width: 180px; padding: 12px 14px;
             border-radius: 12px; border: 1px solid rgba(220, 238, 255, 0.26);
-            background: rgba(10, 22, 43, 0.45); color: #fff; font-family: inherit; font-size: 16px; outline: none;
+            background: rgba(10, 22, 43, 0.55); color: #fff; font-family: inherit; font-size: 16px; outline: none;
         }
         .wish-text-in:focus { border-color: var(--gold); }
         .photo-upload-label {
@@ -773,9 +758,9 @@
             display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px;
         }
         .wish-card {
-            background: rgba(10, 22, 43, 0.62); border: 1px solid rgba(220, 238, 255, 0.2);
+            background: rgba(10, 22, 43, 0.72); border: 1px solid rgba(220, 238, 255, 0.2);
             border-radius: 16px; padding: 12px; display: flex; flex-direction: column;
-            gap: 10px; position: relative; transition: 0.2s;
+            gap: 10px; position: relative; transition: border-color 0.2s;
         }
         .wish-card:hover { border-color: rgba(244, 211, 126, 0.55); }
         .wish-img-wrap {
@@ -797,13 +782,12 @@
             border-radius: 50%; background: rgba(185, 28, 28, 0.92); color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer; font-size: 12px;
             display: flex; align-items: center; justify-content: center; z-index: 4;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
         }
 
         /* ====== АНОНИМНЫЙ ЧАТ ====== */
         .chat-box-container {
             margin-top: 18px;
-            background: rgba(8, 18, 36, 0.54);
+            background: rgba(8, 18, 36, 0.65);
             border: 1px solid rgba(220, 238, 255, 0.18);
             border-radius: 18px;
             padding: 16px;
@@ -834,11 +818,10 @@
         }
         .chat-bubble.mine {
             align-self: flex-end;
-            background: linear-gradient(135deg, rgba(208, 46, 61, 0.88), rgba(132, 18, 28, 0.92));
+            background: linear-gradient(135deg, rgba(208, 46, 61, 0.9), rgba(132, 18, 28, 0.94));
             border: 1px solid rgba(244, 211, 126, 0.55);
             color: #fff;
             border-bottom-right-radius: 5px;
-            box-shadow: 0 6px 20px rgba(185, 28, 28, 0.38), inset 0 1px 0 rgba(255, 243, 196, 0.3);
         }
         .chat-bubble.mine::after {
             content: '✦';
@@ -851,7 +834,7 @@
         }
         .chat-bubble.theirs {
             align-self: flex-start;
-            background: rgba(34, 54, 84, 0.74);
+            background: rgba(34, 54, 84, 0.82);
             border: 1px solid rgba(215, 236, 255, 0.26);
             color: #f4f8ff;
             border-bottom-left-radius: 5px;
@@ -895,7 +878,6 @@
             color: #fff;
             font-size: 16px;
             cursor: pointer; transition: 0.2s; flex-shrink: 0;
-            box-shadow: 0 4px 18px rgba(244, 211, 126, 0.45);
         }
         .chat-send-btn:hover { filter: brightness(1.1); transform: scale(1.04); }
 
@@ -918,7 +900,6 @@
             object-fit: contain;
             display: block;
             pointer-events: none;
-            filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.62));
         }
 
         .globe-ornament {
@@ -981,7 +962,6 @@
             border-radius: 999px;
             white-space: nowrap;
             pointer-events: none;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
         }
         @keyframes pendulumSwing {
             0% { transform: rotate(-4deg); }
@@ -1025,7 +1005,6 @@
             height: 100%;
             object-fit: contain;
             display: block;
-            filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.62));
             transition: transform 0.25s ease;
         }
         .svg-gift-container:hover .gift-box-img {
@@ -1068,7 +1047,7 @@
 
         .target-info-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
         .target-info-row {
-            background: rgba(10, 22, 43, 0.58);
+            background: rgba(10, 22, 43, 0.68);
             border: 1px solid rgba(220, 238, 255, 0.16);
             border-left: 3px solid var(--gold);
             padding: 11px 14px; border-radius: 0 12px 12px 0; font-size: 13.5px;
@@ -1078,20 +1057,19 @@
         /* ====== МОДАЛЬНОЕ ОКНО ПИСЕМ ====== */
         .letter-modal-backdrop {
             position: fixed; inset: 0;
-            background: rgba(3, 8, 20, 0.86);
-            backdrop-filter: blur(8px);
+            background: rgba(3, 8, 20, 0.88);
             z-index: 100; display: none;
             align-items: center; justify-content: center; padding: 20px;
         }
         .letter-modal-backdrop.open { display: flex; }
 
         .letter-modal-card {
-            background: linear-gradient(155deg, rgba(22, 42, 76, 0.96) 0%, rgba(9, 19, 38, 0.98) 100%);
+            background: linear-gradient(155deg, rgba(22, 42, 76, 0.98) 0%, rgba(9, 19, 38, 0.99) 100%);
             border: 1.5px solid var(--gold);
             border-radius: 26px; max-width: 430px; width: 100%;
             padding: 28px 24px; text-align: center; position: relative;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
-            animation: popReveal 0.35s ease-out;
+            animation: popReveal 0.3s ease-out;
         }
         .modal-close-x {
             position: absolute; top: 14px; right: 18px;
@@ -1128,17 +1106,16 @@
             border-radius: 50%; background: rgba(185, 28, 28, 0.88);
             border: 1.5px solid rgba(244, 211, 126, 0.55); color: #fff;
             font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); transition: 0.2s; z-index: 125;
+            z-index: 125;
         }
         .lightbox-close-btn:hover { transform: scale(1.1); }
         .lightbox-img {
             max-width: 92vw; max-height: 76dvh; border-radius: 18px;
             border: 2px solid rgba(244, 211, 126, 0.55);
-            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85);
             object-fit: contain; animation: popReveal 0.3s ease-out; cursor: default;
         }
         .lightbox-caption {
-            margin-top: 14px; background: rgba(13, 25, 48, 0.9);
+            margin-top: 14px; background: rgba(13, 25, 48, 0.92);
             border: 1px solid rgba(244, 211, 126, 0.4); color: var(--gold-bright);
             padding: 8px 18px; border-radius: 12px; font-size: 14.5px; font-weight: 700;
             max-width: 90vw; text-align: center; cursor: default;
@@ -1153,21 +1130,18 @@
         @media (max-width: 600px) {
             .top-hud-bar { top: 14px; padding: 0 10px; align-items: flex-start; gap: 6px; }
             .hud-left-group { gap: 6px; max-width: 64%; }
-            .corner-timer { padding: 5px 10px; gap: 6px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+            .corner-timer { padding: 5px 10px; gap: 6px; }
             .timer-caption { font-size: 7.5px; padding-right: 6px; }
             .t-val { font-size: 12px; }
             .t-lbl { font-size: 6.5px; }
-            .logout-btn, .sync-badge, .atmosphere-btn, .hud-unread-alert {
-                padding: 5px 9px; font-size: 10px; gap: 5px;
-                backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-            }
+            .logout-btn, .sync-badge, .atmosphere-btn, .hud-unread-alert { padding: 5px 9px; font-size: 10px; gap: 5px; }
 
             .garland-wrap { width: 100%; }
             .garland-img { max-height: 76px; object-fit: cover; object-position: top center; }
             .santa-sleigh-track { width: 300px; top: 84px; }
 
             .screen { padding: 108px 12px 80px; }
-            .glass-card { padding: 20px 15px; border-radius: 22px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+            .glass-card { padding: 20px 15px; border-radius: 22px; }
 
             .login-card { padding: 22px 18px 26px; margin-top: 48px; }
             .snowglobe-3d-wrap { width: 175px; height: 175px; margin: -95px auto 6px; }
@@ -1204,7 +1178,7 @@
                 <div class="loader-progress-bar" id="loaderBar"></div>
             </div>
             <div class="loader-percent" id="loaderPercent">0%</div>
-            <div class="loader-eta" id="loaderEta">Timp estimat: ~3 sec.</div>
+            <div class="loader-eta" id="loaderEta">Se încarcă resursele...</div>
         </div>
     </div>
 
@@ -2255,7 +2229,7 @@
         function initFlakes() {
             flakes = [];
             const isMobile = window.innerWidth < 600;
-            const flakeCount = isMobile ? 60 : 115;
+            const flakeCount = isMobile ? 55 : 105;
             for (let i = 0; i < flakeCount; i++) {
                 const isCrystal = i < Math.floor(flakeCount * 0.35);
                 flakes.push({
@@ -2277,7 +2251,7 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             stars = [];
-            const starCount = window.innerWidth < 600 ? 28 : 60;
+            const starCount = window.innerWidth < 600 ? 26 : 55;
             for (let i = 0; i < starCount; i++) {
                 stars.push({
                     x: Math.random() * canvas.width,
@@ -2659,6 +2633,7 @@
             const totalTasks = assets.length + 1;
             let completed = 0;
             let finished = false;
+            let lastEta = null;
             const startTime = performance.now();
 
             const statusMessages = [
@@ -2669,6 +2644,8 @@
                 "Aproape gata! ✨"
             ];
 
+            if (eta) eta.innerText = `Fișiere: 0 / ${totalTasks}`;
+
             function updateProgress() {
                 completed++;
                 const percent = Math.min(100, Math.round((completed / totalTasks) * 100));
@@ -2678,10 +2655,14 @@
                 if (eta) {
                     if (completed >= totalTasks) {
                         eta.innerText = "Încărcat complet ✨";
+                    } else if (completed < 3) {
+                        eta.innerText = `Fișiere: ${completed} / ${totalTasks}`;
                     } else {
                         const elapsedSec = (performance.now() - startTime) / 1000;
-                        const remaining = Math.max(1, Math.ceil((elapsedSec / completed) * (totalTasks - completed)));
-                        eta.innerText = `Timp estimat: ~${remaining} sec.`;
+                        let est = Math.max(1, Math.round((elapsedSec / completed) * (totalTasks - completed)));
+                        if (lastEta !== null && est > lastEta) est = lastEta;
+                        lastEta = est;
+                        eta.innerText = `Fișiere: ${completed} / ${totalTasks} • ~${est} sec.`;
                     }
                 }
 
