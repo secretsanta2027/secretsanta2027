@@ -45,7 +45,7 @@
             inset: 0;
             z-index: 0;
             background-color: #040b18;
-            background-image: url('images/bg.jpg');
+            background-image: url('bg.jpg');
             background-size: cover;
             background-position: center bottom;
             background-repeat: no-repeat;
@@ -79,7 +79,7 @@
             z-index: 3;
         }
 
-        /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ (images/santa-sleigh.png) ====== */
+        /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ (santa-sleigh.png) ====== */
         .sky-stage {
             position: fixed;
             inset: 0;
@@ -120,7 +120,7 @@
             50%      { transform: translateY(-11px) rotate(1.8deg); }
         }
 
-        /* ====== 3. ВЕРХНЯЯ ГИРЛЯНДА (images/garland.png) ====== */
+        /* ====== 3. ВЕРХНЯЯ ГИРЛЯНДА (garland.png) ====== */
         .garland-wrap {
             position: fixed;
             top: 0;
@@ -389,7 +389,7 @@
         }
         .glass-card > * { position: relative; z-index: 3; }
 
-        /* ====== ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР (images/snowglobe.png) ====== */
+        /* ====== ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР (snowglobe.png) ====== */
         #screen-login {
             min-height: 92dvh;
             align-items: center;
@@ -770,7 +770,7 @@
         }
         .chat-send-btn:hover { filter: brightness(1.1); transform: scale(1.04); }
 
-        /* ====== ПЕРСОНАЛЬНАЯ ЁЛКА (images/tree.png) И СТЕКЛЯННЫЕ ШАРЫ ====== */
+        /* ====== ПЕРСОНАЛЬНАЯ ЁЛКА (tree.png) И СТЕКЛЯННЫЕ ШАРЫ ====== */
         .tree-letters-layout {
             display: grid;
             grid-template-columns: 1.05fr 1fr;
@@ -858,11 +858,11 @@
             100% { transform: rotate(5deg); }
         }
 
-        .orb-red    { background-image: url('images/orb-red.png'); }
-        .orb-gold   { background-image: url('images/orb-gold.png'); }
-        .orb-blue   { background-image: url('images/orb-blue.png'); }
-        .orb-green  { background-image: url('images/orb-green.png'); }
-        .orb-purple { background-image: url('images/orb-purple.png'); }
+        .orb-red    { background-image: url('orb-red.png'); }
+        .orb-gold   { background-image: url('orb-gold.png'); }
+        .orb-blue   { background-image: url('orb-blue.png'); }
+        .orb-green  { background-image: url('orb-green.png'); }
+        .orb-purple { background-image: url('orb-purple.png'); }
 
         .color-picker-row { display: flex; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
         .color-dot {
@@ -882,7 +882,7 @@
             transform: scale(1.18);
         }
 
-        /* ====== ПОДАРОЧНАЯ КОРОБКА (images/gift.png) ====== */
+        /* ====== ПОДАРОЧНАЯ КОРОБКА (gift.png) ====== */
         .gift-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 22px; }
         .svg-gift-container {
             width: 270px; height: 270px; margin: 12px auto 14px;
@@ -1064,13 +1064,13 @@
     <!-- 1. ЛЕТЯЩИЕ САНИ САНТЫ И ОЛЕНИ -->
     <div class="sky-stage">
         <div class="santa-sleigh-track">
-            <img src="images/santa-sleigh.png" alt="Santa Sleigh" class="santa-sleigh-img">
+            <img src="santa-sleigh.png" alt="Santa Sleigh" class="santa-sleigh-img">
         </div>
     </div>
 
     <!-- 2. ПЫШНАЯ ВЕРХНЯЯ ГИРЛЯНДА -->
     <div class="garland-wrap" id="garlandWrap">
-        <img src="images/garland.png" alt="Christmas Garland" class="garland-img">
+        <img src="garland.png" alt="Christmas Garland" class="garland-img">
     </div>
 
     <!-- АДАПТИВНЫЙ ВЕРХНИЙ БАР -->
@@ -1111,7 +1111,7 @@
         <div class="login-card glass-card">
             
             <div class="snowglobe-3d-wrap" id="snowglobeWrap" onclick="shakeSnowglobe()" title="Scutură globul! ✨">
-                <img src="images/snowglobe.png" alt="Snowglobe 2027" class="snowglobe-img">
+                <img src="snowglobe.png" alt="Snowglobe 2027" class="snowglobe-img">
             </div>
 
             <h1 class="main-title">Secret Santa</h1>
@@ -1248,7 +1248,7 @@
                             Globurile tale (<span id="myGlobesCount">0</span>).
                         </p>
                         <div class="my-tree-stage" id="myTreeStage">
-                            <img src="images/tree.png" alt="Christmas Tree" class="my-tree-img">
+                            <img src="tree.png" alt="Christmas Tree" class="my-tree-img">
                             <div id="treeOrnamentsLayer"></div>
                         </div>
                     </div>
@@ -1311,7 +1311,7 @@
                 </p>
 
                 <div class="svg-gift-container" id="svgGiftBox" onclick="revealTarget()">
-                    <img src="images/gift.png" alt="Magic Gift Box" class="gift-box-img">
+                    <img src="gift.png" alt="Magic Gift Box" class="gift-box-img">
                 </div>
 
                 <!-- Карточка подопечного -->
