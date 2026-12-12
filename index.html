@@ -39,7 +39,7 @@
             position: relative;
         }
 
-        /* ====== 0. ФИКСИРОВАННЫЙ ФОН (ИДЕАЛЬНО РАБОТАЕТ НА iOS И ANDROID) ====== */
+        /* ====== 0. ФИКСИРОВАННЫЙ ФОН ====== */
         .bg-fixed-layer {
             position: fixed;
             inset: 0;
@@ -79,7 +79,7 @@
             z-index: 3;
         }
 
-        /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ (santa-sleigh.png) ====== */
+        /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ ====== */
         .sky-stage {
             position: fixed;
             inset: 0;
@@ -120,7 +120,7 @@
             50%      { transform: translateY(-11px) rotate(1.8deg); }
         }
 
-        /* ====== 3. ВЕРХНЯЯ ГИРЛЯНДА (garland.png) ====== */
+        /* ====== 3. ВЕРХНЯЯ ГИРЛЯНДА ====== */
         .garland-wrap {
             position: fixed;
             top: 0;
@@ -339,7 +339,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ====== СКАЗОЧНАЯ КАРТОЧКА С РЕЗНЫМИ СНЕЖИНКАМИ И ЗОЛОТОЙ ФИЛИГРАНЬЮ ====== */
+        /* ====== СКАЗОЧНАЯ КАРТОЧКА ====== */
         .glass-card {
             position: relative;
             background: linear-gradient(155deg, rgba(22, 44, 80, 0.6) 0%, rgba(10, 22, 43, 0.72) 100%);
@@ -389,7 +389,7 @@
         }
         .glass-card > * { position: relative; z-index: 3; }
 
-        /* ====== ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР (snowglobe.png) ====== */
+        /* ====== ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР ====== */
         #screen-login {
             min-height: 92dvh;
             align-items: center;
@@ -770,7 +770,7 @@
         }
         .chat-send-btn:hover { filter: brightness(1.1); transform: scale(1.04); }
 
-        /* ====== ПЕРСОНАЛЬНАЯ ЁЛКА (tree.png) И СТЕКЛЯННЫЕ ШАРЫ ====== */
+        /* ====== ПЕРСОНАЛЬНАЯ ЁЛКА И СТЕКЛЯННЫЕ ШАРЫ ====== */
         .tree-letters-layout {
             display: grid;
             grid-template-columns: 1.05fr 1fr;
@@ -806,15 +806,15 @@
             background-position: center;
             background-repeat: no-repeat;
             transform-origin: 50% -14px;
-            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+            scale: 1;
+            transition: scale 0.35s ease;
             z-index: 6;
-            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.68));
-            animation: pendulumSwing 3.8s ease-in-out infinite alternate;
+            animation: pendulumSwing 4.2s ease-in-out infinite alternate;
             will-change: transform;
         }
         .globe-ornament i {
             margin-top: 8px;
-            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
             z-index: 2;
         }
         .globe-string {
@@ -830,7 +830,7 @@
         }
         .globe-ornament:hover,
         .globe-ornament:active {
-            transform: scale(1.24) rotate(0deg) !important;
+            scale: 1.12;
             z-index: 25;
         }
         .globe-sender-tag {
@@ -854,8 +854,8 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
         }
         @keyframes pendulumSwing {
-            0% { transform: rotate(-5deg); }
-            100% { transform: rotate(5deg); }
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
         }
 
         .orb-red    { background-image: url('orb-red.png'); }
@@ -882,7 +882,7 @@
             transform: scale(1.18);
         }
 
-        /* ====== ПОДАРОЧНАЯ КОРОБКА (gift.png) ====== */
+        /* ====== ПОДАРОЧНАЯ КОРОБКА ====== */
         .gift-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 22px; }
         .svg-gift-container {
             width: 270px; height: 270px; margin: 12px auto 14px;
@@ -1064,13 +1064,13 @@
     <!-- 1. ЛЕТЯЩИЕ САНИ САНТЫ И ОЛЕНИ -->
     <div class="sky-stage">
         <div class="santa-sleigh-track">
-            <img src="santa-sleigh.png" alt="Santa Sleigh" class="santa-sleigh-img">
+            <img src="santa-sleigh.png" alt="Santa Sleigh" class="santa-sleigh-img" decoding="async">
         </div>
     </div>
 
     <!-- 2. ПЫШНАЯ ВЕРХНЯЯ ГИРЛЯНДА -->
     <div class="garland-wrap" id="garlandWrap">
-        <img src="garland.png" alt="Christmas Garland" class="garland-img">
+        <img src="garland.png" alt="Christmas Garland" class="garland-img" decoding="async">
     </div>
 
     <!-- АДАПТИВНЫЙ ВЕРХНИЙ БАР -->
@@ -1111,7 +1111,7 @@
         <div class="login-card glass-card">
             
             <div class="snowglobe-3d-wrap" id="snowglobeWrap" onclick="shakeSnowglobe()" title="Scutură globul! ✨">
-                <img src="snowglobe.png" alt="Snowglobe 2027" class="snowglobe-img">
+                <img src="snowglobe.png" alt="Snowglobe 2027" class="snowglobe-img" decoding="async">
             </div>
 
             <h1 class="main-title">Secret Santa</h1>
@@ -1248,7 +1248,7 @@
                             Globurile tale (<span id="myGlobesCount">0</span>).
                         </p>
                         <div class="my-tree-stage" id="myTreeStage">
-                            <img src="tree.png" alt="Christmas Tree" class="my-tree-img">
+                            <img src="tree.png" alt="Christmas Tree" class="my-tree-img" loading="lazy" decoding="async">
                             <div id="treeOrnamentsLayer"></div>
                         </div>
                     </div>
@@ -1311,7 +1311,7 @@
                 </p>
 
                 <div class="svg-gift-container" id="svgGiftBox" onclick="revealTarget()">
-                    <img src="gift.png" alt="Magic Gift Box" class="gift-box-img">
+                    <img src="gift.png" alt="Magic Gift Box" class="gift-box-img" loading="lazy" decoding="async">
                 </div>
 
                 <!-- Карточка подопечного -->
@@ -2064,7 +2064,6 @@
         let stars = [];
         let shootingStar = null;
 
-        // Один раз рисуем резную снежинку в память для максимальной скорости
         const flakeSprite = document.createElement('canvas');
         flakeSprite.width = 24;
         flakeSprite.height = 24;
@@ -2128,7 +2127,6 @@
         function drawSnow() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Звёзды
             for (let i = 0; i < stars.length; i++) {
                 const s = stars[i];
                 s.alpha += s.delta;
@@ -2137,7 +2135,6 @@
                 ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6);
             }
 
-            // Падающая звезда
             if (!shootingStar && Math.random() < 0.004) {
                 shootingStar = {
                     x: Math.random() * canvas.width * 0.7,
@@ -2160,7 +2157,6 @@
                 if (shootingStar.life <= 0) shootingStar = null;
             }
 
-            // Снежинки
             for (let i = 0; i < flakes.length; i++) {
                 const f = flakes[i];
                 f.swayPhase += f.swaySpeed;
