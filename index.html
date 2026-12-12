@@ -9,29 +9,68 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --red: #e63946;
-            --red-dark: #9e1924;
-            --gold: #ffb703;
-            --green: #2a9d8f;
-            --bg-top: #030712;
-            --bg-bottom: #0f2447;
-            --glass: rgba(13, 25, 48, 0.76);
-            --glass-border: rgba(255, 255, 255, 0.18);
+            --red: #c82333;
+            --red-light: #e63946;
+            --red-dark: #750f19;
+            --gold: #f4d37e;
+            --gold-bright: #fff4c8;
+            --gold-deep: #b88428;
+            --green: #1e6b4b;
+            --green-dark: #0d3b27;
+            --glass: rgba(13, 27, 52, 0.58);
+            --ice-border: rgba(215, 236, 255, 0.34);
+            --text-main: #f6f9ff;
+            --text-muted: #bdd0e8;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #040b18;
+        }
+
         body {
             font-family: 'Montserrat', sans-serif;
-            background: radial-gradient(circle at 20% 20%, #162f59 0%, #071124 55%, #02050d 100%);
-            color: #fff;
+            color: var(--text-main);
             min-height: 100vh;
             min-height: 100dvh;
-            overflow-x: hidden;
             position: relative;
         }
 
-        /* ====== 1. СНЕГ И 3D ЛУНА ====== */
+        /* ====== 0. ФИКСИРОВАННЫЙ ФОН (ИДЕАЛЬНО РАБОТАЕТ НА iOS И ANDROID) ====== */
+        .bg-fixed-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-color: #040b18;
+            background-image: url('images/bg.jpg');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            transform: translateZ(0);
+        }
+
+        /* ====== 1. ЖИВОЕ СЕВЕРНОЕ СИЯНИЕ И СНЕЖИНКИ ====== */
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background:
+                radial-gradient(ellipse 55% 32% at 22% 28%, rgba(45, 212, 191, 0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 52% 38% at 78% 24%, rgba(52, 211, 153, 0.16) 0%, transparent 68%);
+            animation: auroraDrift 14s ease-in-out infinite alternate;
+            will-change: opacity;
+        }
+
+        @keyframes auroraDrift {
+            0% { opacity: 0.45; }
+            100% { opacity: 0.9; }
+        }
+
         #snow-canvas {
             position: fixed;
             top: 0; left: 0;
@@ -40,114 +79,95 @@
             z-index: 3;
         }
 
-        .moon-3d {
+        /* ====== 2. ЛЕТЯЩИЕ САНИ САНТЫ (images/santa-sleigh.png) ====== */
+        .sky-stage {
             position: fixed;
-            top: 75px; left: 6%;
-            width: 95px; height: 95px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fef9c3 35%, #facc15 75%, #ca8a04 100%);
-            box-shadow: 
-                inset -12px -12px 25px rgba(161, 98, 7, 0.65),
-                0 0 45px rgba(254, 240, 138, 0.55),
-                0 0 95px rgba(250, 204, 21, 0.3);
-            z-index: 1;
+            inset: 0;
+            overflow: hidden;
             pointer-events: none;
+            z-index: 2;
         }
 
-        /* ====== 2. 3D САНИ САНТЫ И ОЛЕНИ ====== */
         .santa-sleigh-track {
-            position: fixed;
-            top: 80px;
-            left: -580px;
-            width: 500px;
-            z-index: 2;
-            pointer-events: none;
-            animation: flySanta3D 26s linear infinite;
-            filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(255, 183, 3, 0.35));
+            position: absolute;
+            top: 95px;
+            left: -680px;
+            width: 580px;
+            will-change: transform, opacity;
+            animation: flySantaWave 26s cubic-bezier(0.35, 0.05, 0.65, 0.95) infinite;
+        }
+        .santa-sleigh-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+            will-change: transform;
+            animation: santaGallop 2s ease-in-out infinite;
         }
 
-        @keyframes flySanta3D {
-            0% { transform: translateX(0) translateY(30px) rotate(-5deg) scale(0.75); opacity: 0; }
-            5% { opacity: 1; }
-            50% { transform: translateX(calc(55vw + 280px)) translateY(-25px) rotate(2deg) scale(0.95); }
-            95% { opacity: 1; }
-            100% { transform: translateX(calc(115vw + 650px)) translateY(15px) rotate(6deg) scale(0.75); opacity: 0; }
+        @keyframes flySantaWave {
+            0%   { transform: translate3d(0, 55px, 0) rotate(-7deg) scale(0.7); opacity: 0; }
+            6%   { opacity: 1; }
+            25%  { transform: translate3d(calc(28vw + 160px), -12px, 0) rotate(-3deg) scale(0.86); }
+            50%  { transform: translate3d(calc(55vw + 320px), -42px, 0) rotate(2deg) scale(0.98); }
+            75%  { transform: translate3d(calc(84vw + 500px), -8px, 0) rotate(5deg) scale(0.88); }
+            93%  { opacity: 1; }
+            100% { transform: translate3d(calc(115vw + 720px), 38px, 0) rotate(8deg) scale(0.72); opacity: 0; }
         }
 
-        .deer-leg { transform-box: fill-box; transform-origin: 50% 12%; }
-        .leg-front-near { animation: runFrontNear 0.48s infinite alternate ease-in-out; }
-        .leg-front-far  { animation: runFrontFar  0.48s infinite alternate ease-in-out; }
-        .leg-back-near  { animation: runBackNear  0.48s infinite alternate ease-in-out; }
-        .leg-back-far   { animation: runBackFar   0.48s infinite alternate ease-in-out; }
-
-        @keyframes runFrontNear { 0% { transform: rotate(-28deg); } 100% { transform: rotate(24deg); } }
-        @keyframes runFrontFar  { 0% { transform: rotate(22deg); }  100% { transform: rotate(-24deg); } }
-        @keyframes runBackNear  { 0% { transform: rotate(26deg); }  100% { transform: rotate(-26deg); } }
-        @keyframes runBackFar   { 0% { transform: rotate(-22deg); } 100% { transform: rotate(28deg); } }
-
-        /* ====== 3. 3D ЗИМНИЙ ЛЕС ВНИЗУ ====== */
-        .winter-landscape-3d {
-            position: fixed;
-            bottom: 0; left: 0;
-            width: 100%; height: 210px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 -10px 25px rgba(0,0,0,0.65));
+        @keyframes santaGallop {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50%      { transform: translateY(-11px) rotate(1.8deg); }
         }
 
-        /* ====== 4. ИНТЕРАКТИВНАЯ ГИРЛЯНДА И АДАПТИВНЫЙ TOP-BAR ====== */
+        /* ====== 3. ВЕРХНЯЯ ГИРЛЯНДА (images/garland.png) ====== */
         .garland-wrap {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 50px;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 1120px;
             z-index: 30;
-            pointer-events: auto;
-            overflow: hidden;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
         }
-        .garland-svg { width: 100%; height: 50px; }
-        .bulb {
-            animation: twinkle 1.5s infinite alternate ease-in-out;
-            cursor: pointer;
-            transition: transform 0.2s, filter 0.2s, opacity 0.2s;
+        .garland-img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            transform-origin: top center;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+            animation: garlandOpacityPulse 3s ease-in-out infinite alternate;
+            will-change: opacity;
+            transition: opacity 0.4s ease;
         }
-        .bulb:hover {
-            transform: scale(1.35) !important;
-            filter: brightness(1.5) drop-shadow(0 0 14px #fff) !important;
+        .garland-wrap.party-mode .garland-img {
+            animation: garlandParty 0.7s linear infinite;
         }
-        .bulb.off {
-            animation: none !important;
-            opacity: 0.25 !important;
-            filter: grayscale(0.9) !important;
-        }
-        .garland-wrap.party-mode .bulb {
-            animation-duration: 0.35s !important;
-        }
-        .bulb.r { filter: drop-shadow(0 0 8px #ff2a2a); animation-delay: 0s; }
-        .bulb.g { filter: drop-shadow(0 0 8px #10b981); animation-delay: 0.4s; }
-        .bulb.y { filter: drop-shadow(0 0 8px #fbbf24); animation-delay: 0.8s; }
-        .bulb.b { filter: drop-shadow(0 0 8px #3b82f6); animation-delay: 1.2s; }
-
-        @keyframes twinkle {
-            0% { opacity: 0.55; transform: scale(0.94); }
-            100% { opacity: 1; transform: scale(1.1); }
+        .garland-wrap.off-mode .garland-img {
+            animation: none;
+            filter: brightness(0.42) saturate(0.45) drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+            opacity: 0.85;
         }
 
-        .tree-garland-light {
-            animation: garlandGlow 1.6s infinite alternate ease-in-out;
+        @keyframes garlandOpacityPulse {
+            0%   { opacity: 0.88; }
+            100% { opacity: 1; }
         }
-        .tree-garland-light.d1 { animation-delay: 0s; }
-        .tree-garland-light.d2 { animation-delay: 0.4s; }
-        .tree-garland-light.d3 { animation-delay: 0.8s; }
-        .tree-garland-light.d4 { animation-delay: 1.2s; }
-
-        @keyframes garlandGlow {
-            0% { opacity: 0.45; filter: brightness(0.85); }
-            100% { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 6px #fde047); }
+        @keyframes garlandParty {
+            0%   { filter: brightness(1.22) saturate(1.35) hue-rotate(0deg); }
+            33%  { filter: brightness(1.16) saturate(1.45) hue-rotate(25deg); }
+            66%  { filter: brightness(1.24) saturate(1.45) hue-rotate(-20deg); }
+            100% { filter: brightness(1.22) saturate(1.35) hue-rotate(0deg); }
         }
 
+        /* ====== ВЕРХНИЙ HUD ====== */
         .top-hud-bar {
             position: fixed;
-            top: 36px; left: 0;
+            top: 22px; left: 0;
             width: 100%;
             padding: 0 20px;
             display: flex;
@@ -166,35 +186,42 @@
             pointer-events: auto;
         }
 
-        .logout-btn {
-            background: rgba(230, 57, 70, 0.3);
-            border: 1px solid rgba(230, 57, 70, 0.65);
-            color: #fff;
-            padding: 8px 14px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-family: inherit; font-weight: 700; font-size: 13px;
-            display: none; align-items: center; gap: 6px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-            transition: 0.25s;
-        }
-        .logout-btn:hover { background: var(--red); }
-
-        .sync-badge {
-            background: rgba(8, 17, 36, 0.85);
-            border: 1px solid rgba(255,255,255,0.15);
-            padding: 7px 11px;
-            border-radius: 12px;
-            font-size: 11px;
+        .logout-btn,
+        .sync-badge,
+        .atmosphere-btn {
+            background: rgba(11, 23, 44, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #eef4ff;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 11.5px;
             font-weight: 600;
-            color: #cbd5e1;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            gap: 7px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: 0.22s ease;
         }
+
+        .logout-btn {
+            display: none;
+            cursor: pointer;
+            background: rgba(153, 27, 27, 0.65);
+            border-color: rgba(244, 211, 126, 0.45);
+        }
+        .logout-btn:hover { background: rgba(185, 28, 28, 0.9); transform: translateY(-1px); }
+
+        .atmosphere-btn { cursor: pointer; }
+        .atmosphere-btn i { color: var(--gold); }
+        .atmosphere-btn:hover {
+            border-color: var(--gold);
+            background: rgba(244, 211, 126, 0.18);
+            transform: translateY(-1px);
+        }
+
         .sync-dot {
             width: 8px; height: 8px;
             border-radius: 50%;
@@ -202,130 +229,106 @@
             box-shadow: 0 0 8px #4ade80;
             transition: 0.3s;
         }
-        .sync-dot.syncing { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+        .sync-dot.syncing { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
         .sync-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-        .atmosphere-btn {
-            background: rgba(8, 17, 36, 0.85);
-            border: 1px solid rgba(255, 183, 3, 0.45);
-            color: var(--gold);
-            padding: 7px 11px;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-            transition: 0.2s;
-        }
-        .atmosphere-btn:hover {
-            background: rgba(255, 183, 3, 0.2);
-            transform: translateY(-1px);
-        }
-
-        /* ====== БЕЙДЖИ НЕПРОЧИТАННЫХ СООБЩЕНИЙ ====== */
+        /* ====== БЕЙДЖИ НЕПРОЧИТАННЫХ ====== */
         .unread-pill {
             display: none;
             align-items: center;
             gap: 6px;
-            background: linear-gradient(135deg, #ff3b4e, #b91c1c);
-            border: 1px solid #fecaca;
+            background: linear-gradient(135deg, #d93848, #8c1622);
+            border: 1px solid var(--gold);
             color: #fff;
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
-            font-family: 'Montserrat', sans-serif;
             font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.3px;
-            box-shadow: 0 0 14px rgba(230, 57, 70, 0.75);
-            animation: badgePulse 1.6s infinite ease-in-out;
+            font-weight: 700;
+            box-shadow: 0 0 14px rgba(217, 56, 72, 0.65);
+            animation: badgePulse 1.7s infinite ease-in-out;
         }
-        .unread-pill.visible {
-            display: inline-flex;
-        }
+        .unread-pill.visible { display: inline-flex; }
         .unread-pill .dot-live {
-            width: 7px;
-            height: 7px;
+            width: 7px; height: 7px;
             border-radius: 50%;
-            background: #fef08a;
-            box-shadow: 0 0 6px #fef08a;
+            background: var(--gold-bright);
+            box-shadow: 0 0 6px var(--gold-bright);
         }
+
         .hud-unread-alert {
             display: none;
             align-items: center;
             gap: 6px;
-            background: linear-gradient(135deg, #e63946, #9e1924);
+            background: linear-gradient(135deg, #c82333, #7a101b);
             border: 1px solid var(--gold);
             color: #fff;
-            padding: 7px 12px;
-            border-radius: 12px;
+            padding: 7px 14px;
+            border-radius: 999px;
             font-family: inherit;
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 11.5px;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 0 18px rgba(230, 57, 70, 0.75);
-            animation: badgePulse 1.5s infinite ease-in-out;
+            box-shadow: 0 0 18px rgba(200, 35, 51, 0.6);
+            animation: badgePulse 1.6s infinite ease-in-out;
         }
-        .hud-unread-alert.visible {
-            display: inline-flex;
-        }
+        .hud-unread-alert.visible { display: inline-flex; }
+
         @keyframes badgePulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(230, 57, 70, 0.7); }
-            50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(255, 183, 3, 0.9); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
+
         .mark-read-btn {
             background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #dce7f7;
             font-family: inherit;
             font-size: 10.5px;
             font-weight: 600;
-            padding: 3px 8px;
-            border-radius: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
             cursor: pointer;
             transition: 0.2s;
         }
         .mark-read-btn:hover {
-            background: rgba(42, 157, 143, 0.35);
+            background: rgba(30, 107, 75, 0.6);
+            border-color: var(--gold);
             color: #fff;
-            border-color: var(--green);
         }
 
         .corner-timer {
             pointer-events: auto;
             margin-left: auto;
-            background: rgba(8, 17, 36, 0.88);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 183, 3, 0.45);
-            border-radius: 14px;
-            padding: 6px 12px;
+            background: rgba(11, 23, 44, 0.84);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(244, 211, 126, 0.45);
+            border-radius: 999px;
+            padding: 6px 16px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             flex-shrink: 0;
         }
         .timer-caption {
-            font-size: 9px; color: #cbd5e1;
-            text-transform: uppercase; letter-spacing: 0.6px;
-            border-right: 1px solid rgba(255,255,255,0.15);
-            padding-right: 8px; line-height: 1.2;
+            font-size: 9px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.7px;
+            border-right: 1px solid rgba(244, 211, 126, 0.28);
+            padding-right: 10px; line-height: 1.25;
+            font-weight: 600;
         }
-        .timer-digits { display: flex; gap: 6px; align-items: center; }
+        .timer-digits { display: flex; gap: 7px; align-items: center; }
         .t-unit { text-align: center; }
-        .t-val { font-size: 14px; font-weight: 800; color: var(--gold); line-height: 1; }
-        .t-lbl { font-size: 7.5px; color: #94a3b8; text-transform: uppercase; }
+        .t-val { font-size: 14px; font-weight: 800; color: var(--gold-bright); line-height: 1; }
+        .t-lbl { font-size: 7.5px; color: #9ab0cc; text-transform: uppercase; margin-top: 2px; }
 
         /* ====== КОНТЕЙНЕРЫ ЭКРАНОВ ====== */
         .screen {
             display: none;
             width: 100%; max-width: 1280px;
             margin: 0 auto;
-            padding: 105px 18px 90px;
+            padding: 118px 20px 115px;
             position: relative;
             z-index: 10;
             animation: screenFade 0.45s ease-out;
@@ -336,94 +339,199 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* ====== СКАЗОЧНАЯ КАРТОЧКА С РЕЗНЫМИ СНЕЖИНКАМИ И ЗОЛОТОЙ ФИЛИГРАНЬЮ ====== */
         .glass-card {
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
+            position: relative;
+            background: linear-gradient(155deg, rgba(22, 44, 80, 0.6) 0%, rgba(10, 22, 43, 0.72) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(220, 238, 255, 0.34);
             border-radius: 26px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.58),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                0 0 28px rgba(244, 211, 126, 0.1);
             padding: 28px;
+            overflow: hidden;
         }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 26px;
+            padding: 1.5px;
+            background: linear-gradient(135deg,
+                rgba(255, 244, 200, 0.78) 0%,
+                rgba(255, 255, 255, 0.2) 28%,
+                rgba(255, 255, 255, 0.06) 55%,
+                rgba(244, 211, 126, 0.6) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.48;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23f4d37e' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cpath d='M11 40 C11 20 20 11 40 11' opacity='0.75'/%3E%3Cg transform='translate(28,28) scale(0.55)' stroke='%23fff4c8' stroke-width='1.8'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg transform='scale(-1,1) translate(-110,0)' fill='none' stroke='%23f4d37e' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cpath d='M11 40 C11 20 20 11 40 11' opacity='0.75'/%3E%3Cg transform='translate(28,28) scale(0.55)' stroke='%23fff4c8' stroke-width='1.8'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg transform='scale(1,-1) translate(0,-110)' fill='none' stroke='%23cfe8ff' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cg transform='translate(30,30) scale(0.68)' stroke='%23dbeafe' stroke-width='1.7'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg transform='scale(-1,-1) translate(-110,-110)' fill='none' stroke='%23cfe8ff' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M5 56 C5 18 18 5 56 5'/%3E%3Cg transform='translate(30,30) scale(0.68)' stroke='%23dbeafe' stroke-width='1.7'%3E%3Cpath d='M0-22V22M-19-11L19 11M-19 11L19-11M-5-16L0-11L5-16M-5 16L0 11L5 16M-16-4L-10-6L-12-12M16 4L10 6L12 12M-16 4L-10 6L-12 12M16-4L10-6L12-12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-position: top left, top right, bottom left, bottom right;
+            background-repeat: no-repeat;
+        }
+        .glass-card > * { position: relative; z-index: 3; }
 
-        /* ====== ЭКРАН 1: ВХОД ====== */
+        /* ====== ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР (images/snowglobe.png) ====== */
         #screen-login {
             min-height: 92dvh;
             align-items: center;
             justify-content: center;
         }
         .login-card {
-            width: 100%; max-width: 440px;
+            width: 100%; max-width: 445px;
             text-align: center;
-            padding-top: 25px;
-            margin-top: 35px;
+            padding: 28px 32px 34px;
+            margin-top: 56px;
+            overflow: visible;
         }
 
         .snowglobe-3d-wrap {
-            width: 210px;
-            height: 235px;
-            margin: -75px auto 6px;
+            width: 225px;
+            height: 225px;
+            margin: -118px auto 8px;
             position: relative;
-            filter: drop-shadow(0 20px 25px rgba(0,0,0,0.75));
-            transition: transform 0.35s ease;
+            cursor: pointer;
+            will-change: transform;
+            animation: globeFloat 4s ease-in-out infinite alternate;
         }
-        .snowglobe-3d-wrap:active { transform: scale(1.04) rotate(2deg); }
+        .snowglobe-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.7));
+            transition: transform 0.25s ease;
+        }
+        .snowglobe-3d-wrap:hover .snowglobe-img {
+            transform: scale(1.04);
+        }
+        .snowglobe-3d-wrap.shaking .snowglobe-img {
+            animation: globeShake 0.6s ease-in-out;
+        }
 
-        .globe-snow-layer1 { animation: snowFallGlobe 3.2s linear infinite; }
-        .globe-snow-layer2 { animation: snowFallGlobe 4.5s linear infinite 1.5s; }
-        @keyframes snowFallGlobe {
-            0% { transform: translateY(-18px); opacity: 0; }
-            30% { opacity: 0.95; }
-            80% { opacity: 0.95; }
-            100% { transform: translateY(28px); opacity: 0; }
+        @keyframes globeFloat {
+            0%   { transform: translateY(0px); }
+            100% { transform: translateY(-9px); }
+        }
+        @keyframes globeShake {
+            0%, 100% { transform: rotate(0deg) scale(1.05); }
+            20% { transform: rotate(-10deg) scale(1.08); }
+            40% { transform: rotate(10deg) scale(1.08); }
+            60% { transform: rotate(-7deg) scale(1.06); }
+            80% { transform: rotate(6deg) scale(1.05); }
         }
 
         .main-title {
+            position: relative;
+            display: inline-block;
             font-family: 'Pacifico', cursive;
-            font-size: 38px; color: #fff;
-            text-shadow: 0 4px 18px rgba(230, 57, 70, 0.6);
-            margin-bottom: 6px;
+            font-size: 42px;
+            font-weight: 400;
+            color: var(--gold-bright);
+            text-shadow: 0 2px 20px rgba(244, 211, 126, 0.55), 0 4px 12px rgba(0, 0, 0, 0.6);
+            margin-bottom: 8px;
         }
-        .login-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 22px; line-height: 1.45; }
+        .main-title::before,
+        .main-title::after {
+            content: '✦';
+            position: absolute;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            color: var(--gold-bright);
+            text-shadow: 0 0 12px var(--gold);
+            animation: sparklePulse 2.2s infinite ease-in-out alternate;
+        }
+        .main-title::before { left: -24px; top: 14px; font-size: 13px; }
+        .main-title::after { right: -22px; top: 4px; animation-delay: 0.9s; }
 
-        .input-group { text-align: left; margin-bottom: 15px; }
+        @keyframes sparklePulse {
+            0% { transform: scale(0.75) rotate(0deg); opacity: 0.55; }
+            100% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+        }
+
+        .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.55; }
+
+        .input-group { text-align: left; margin-bottom: 16px; }
         .input-group label {
-            display: block; font-size: 11.5px; font-weight: 700;
+            display: block; font-size: 11px; font-weight: 700;
             text-transform: uppercase; color: var(--gold);
-            margin-bottom: 6px; letter-spacing: 0.6px;
+            margin-bottom: 7px; letter-spacing: 0.75px;
         }
         .input-field-wrap { position: relative; }
         .input-field-wrap i {
             position: absolute; left: 16px; top: 50%;
-            transform: translateY(-50%); color: #94a3b8;
+            transform: translateY(-50%); color: #b5cbe6;
         }
         .styled-input {
             width: 100%;
             padding: 14px 16px 14px 44px;
-            border-radius: 14px;
-            border: 1.5px solid rgba(255,255,255,0.15);
-            background: rgba(5, 12, 26, 0.72);
+            border-radius: 13px;
+            border: 1px solid rgba(220, 238, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08);
             color: #fff; font-size: 16px; font-family: inherit;
             outline: none; transition: 0.25s;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
         }
+        .styled-input::placeholder { color: rgba(210, 226, 248, 0.55); }
         .styled-input:focus {
             border-color: var(--gold);
-            box-shadow: 0 0 15px rgba(255, 183, 3, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 18px rgba(244, 211, 126, 0.28);
         }
 
         .btn-festive {
-            width: 100%; padding: 16px;
-            border: none; border-radius: 14px;
-            background: linear-gradient(135deg, #ff4d5a 0%, var(--red) 50%, var(--red-dark) 100%);
-            color: #fff; font-family: inherit; font-weight: 800; font-size: 15px;
+            position: relative;
+            width: 100%; padding: 15px 18px;
+            border: 1.5px solid rgba(244, 211, 126, 0.75);
+            border-radius: 14px;
+            background: linear-gradient(180deg, #e03a49 0%, #b31c2a 52%, #7a0f19 100%);
+            color: #fff; font-family: inherit; font-weight: 800; font-size: 14.5px;
             text-transform: uppercase; letter-spacing: 1px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(230, 57, 70, 0.5), inset 0 2px 2px rgba(255,255,255,0.35);
-            transition: 0.25s; margin-top: 6px;
+            box-shadow:
+                0 10px 28px rgba(179, 28, 42, 0.55),
+                inset 0 1px 2px rgba(255, 245, 200, 0.55);
+            transition: 0.22s ease; margin-top: 8px;
+            overflow: hidden;
+        }
+        .btn-festive::before,
+        .btn-festive::after {
+            content: '✦';
+            position: absolute;
+            color: var(--gold-bright);
+            font-size: 12px;
+            text-shadow: 0 0 8px #fff;
+            pointer-events: none;
+            animation: sparklePulse 2s infinite alternate;
+        }
+        .btn-festive::before { left: 14px; bottom: 8px; }
+        .btn-festive::after { right: 14px; top: 7px; animation-delay: 0.8s; }
+        .btn-festive:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
         }
         .btn-festive:active { transform: scale(0.98); }
         .btn-festive:disabled {
-            background: #334155;
+            background: rgba(51, 65, 85, 0.7);
+            border-color: rgba(255, 255, 255, 0.15);
             box-shadow: none;
             cursor: not-allowed;
             opacity: 0.6;
@@ -431,9 +539,9 @@
 
         .error-banner {
             display: none;
-            background: rgba(230, 57, 70, 0.22);
-            border: 1px solid var(--red);
-            color: #ffccd0; padding: 10px 14px;
+            background: rgba(185, 28, 28, 0.32);
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            color: #ffe4e6; padding: 10px 14px;
             border-radius: 12px; font-size: 13px; margin-bottom: 14px;
         }
 
@@ -445,116 +553,129 @@
 
         .section-header {
             display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 8px;
-            margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap; gap: 10px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(244, 211, 126, 0.25);
             padding-bottom: 12px;
         }
         .section-header h2 {
+            position: relative;
             font-family: 'Pacifico', cursive;
-            font-size: 26px; color: var(--gold); font-weight: 400;
+            font-size: 28px; color: var(--gold-bright); font-weight: 400;
+            text-shadow: 0 2px 16px rgba(244, 211, 126, 0.45);
+        }
+        .section-pill-tag {
+            background: rgba(10, 22, 43, 0.55);
+            border: 1px solid rgba(220, 238, 255, 0.24);
+            color: #e2eeff;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .bio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .bio-field { display: flex; flex-direction: column; gap: 6px; }
         .bio-field.full { grid-column: 1 / -1; }
         .bio-field label {
-            font-size: 12px; font-weight: 700; color: #e2e8f0;
-            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 700; color: var(--gold);
+            display: flex; align-items: center; gap: 7px;
         }
-        .bio-field label i { color: var(--gold); }
+        .bio-field label i { color: var(--gold-bright); }
         .bio-input, .bio-textarea, .styled-select {
             width: 100%; padding: 12px 14px;
-            border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-            background: rgba(4, 10, 22, 0.65); color: #fff;
+            border-radius: 12px;
+            border: 1px solid rgba(220, 238, 255, 0.26);
+            background: rgba(10, 22, 43, 0.45);
+            color: #fff;
             font-family: inherit; font-size: 16px; outline: none; transition: 0.2s;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.24);
         }
-        .styled-select option { background: #0b1933; color: #fff; }
-        .bio-textarea { resize: vertical; min-height: 72px; }
-        .bio-input:focus, .bio-textarea:focus, .styled-select:focus { border-color: var(--gold); }
+        .bio-input::placeholder, .bio-textarea::placeholder { color: rgba(210, 226, 248, 0.5); }
+        .styled-select option { background: #0c1b36; color: #fff; }
+        .bio-textarea { resize: vertical; min-height: 78px; }
+        .bio-input:focus, .bio-textarea:focus, .styled-select:focus {
+            border-color: var(--gold);
+            background: rgba(16, 33, 62, 0.65);
+            box-shadow: 0 0 16px rgba(244, 211, 126, 0.24);
+        }
 
         .btn-save-bio {
-            margin-top: 14px; padding: 13px 20px;
-            background: linear-gradient(135deg, #34d399, var(--green), #1f7a6f);
-            border: none; border-radius: 12px; color: #fff; font-weight: 700; font-size: 14px;
+            margin-top: 16px; padding: 13px 24px;
+            background: linear-gradient(180deg, #2a8760 0%, #175c40 58%, #0e3d2a 100%);
+            border: 1.5px solid rgba(244, 211, 126, 0.72);
+            border-radius: 13px; color: #fff; font-weight: 700; font-size: 14px;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            box-shadow: 0 8px 20px rgba(42, 157, 143, 0.4); transition: 0.2s;
+            box-shadow: 0 8px 24px rgba(23, 92, 64, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: 0.2s;
         }
-        .save-toast { font-size: 13px; color: #4ade80; margin-left: 10px; display: none; font-weight: 600; }
+        .btn-save-bio:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .save-toast { font-size: 13px; color: #6ee7b7; margin-left: 12px; display: none; font-weight: 600; }
 
-        /* Вишлист и кликабельные превью фотографий */
+        /* Вишлист */
         .wish-add-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
         .wish-text-in {
             flex: 1; min-width: 180px; padding: 12px 14px;
-            border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-            background: rgba(4, 10, 22, 0.65); color: #fff; font-family: inherit; font-size: 16px; outline: none;
+            border-radius: 12px; border: 1px solid rgba(220, 238, 255, 0.26);
+            background: rgba(10, 22, 43, 0.45); color: #fff; font-family: inherit; font-size: 16px; outline: none;
         }
+        .wish-text-in:focus { border-color: var(--gold); }
         .photo-upload-label {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 0 16px; background: rgba(255, 183, 3, 0.15);
-            border: 1px dashed var(--gold); color: var(--gold);
+            padding: 0 16px; background: rgba(244, 211, 126, 0.14);
+            border: 1px dashed var(--gold); color: var(--gold-bright);
             border-radius: 12px; font-size: 13px; font-weight: 700;
-            cursor: pointer; height: 46px;
+            cursor: pointer; height: 46px; transition: 0.2s;
         }
+        .photo-upload-label:hover { background: rgba(244, 211, 126, 0.22); }
         .btn-add-wish {
-            height: 46px; padding: 0 20px; background: var(--red);
-            color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 14px;
-            cursor: pointer;
+            height: 46px; padding: 0 20px;
+            background: linear-gradient(180deg, #e03a49, #991b1b);
+            border: 1px solid rgba(244, 211, 126, 0.65);
+            color: #fff; border-radius: 12px; font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: 0.2s;
         }
+        .btn-add-wish:hover { filter: brightness(1.1); }
 
         .wishlist-items-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px;
         }
         .wish-card {
-            background: rgba(5, 12, 25, 0.68); border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(10, 22, 43, 0.62); border: 1px solid rgba(220, 238, 255, 0.2);
             border-radius: 16px; padding: 12px; display: flex; flex-direction: column;
-            gap: 10px; position: relative;
+            gap: 10px; position: relative; transition: 0.2s;
         }
+        .wish-card:hover { border-color: rgba(244, 211, 126, 0.55); }
         .wish-img-wrap {
-            position: relative;
-            width: 100%;
-            height: 140px;
-            border-radius: 10px;
-            overflow: hidden;
-            cursor: zoom-in;
-            background: #0a1426;
+            position: relative; width: 100%; height: 140px;
+            border-radius: 11px; overflow: hidden; cursor: zoom-in; background: #0a1426;
         }
-        .wish-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-        .wish-img-wrap:hover img {
-            transform: scale(1.06);
-        }
+        .wish-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .wish-img-wrap:hover img { transform: scale(1.06); }
         .wish-zoom-hint {
-            position: absolute;
-            bottom: 8px; right: 8px;
-            background: rgba(4, 10, 22, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #fff;
-            width: 28px; height: 28px;
-            border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 12px;
+            position: absolute; bottom: 8px; right: 8px;
+            background: rgba(8, 17, 34, 0.8); border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff; width: 28px; height: 28px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 12px;
             pointer-events: none;
-            backdrop-filter: blur(4px);
         }
         .wish-card-title { font-size: 13.5px; font-weight: 600; color: #f1f5f9; padding-right: 26px; word-break: break-word; }
         .wish-del-btn {
             position: absolute; top: 18px; right: 18px; width: 28px; height: 28px;
-            border-radius: 50%; background: rgba(230, 57, 70, 0.92); color: #fff;
-            border: none; cursor: pointer; font-size: 12px;
-            display: flex; align-items: center; justify-content: center;
-            z-index: 4;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+            border-radius: 50%; background: rgba(185, 28, 28, 0.92); color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer; font-size: 12px;
+            display: flex; align-items: center; justify-content: center; z-index: 4;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
         }
 
-        /* ====== АНОНИМНЫЙ ЧАТ (САНТА <-> ПОДОПЕЧНЫЙ) ====== */
+        /* ====== АНОНИМНЫЙ ЧАТ ====== */
         .chat-box-container {
-            margin-top: 20px;
-            background: rgba(4, 10, 22, 0.65);
-            border: 1px solid rgba(255, 183, 3, 0.28);
+            margin-top: 18px;
+            background: rgba(8, 18, 36, 0.54);
+            border: 1px solid rgba(220, 238, 255, 0.18);
             border-radius: 18px;
             padding: 16px;
             display: flex;
@@ -562,107 +683,94 @@
             gap: 12px;
         }
         .chat-messages-scroll {
-            max-height: 230px;
+            max-height: 255px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 10px;
             padding-right: 6px;
         }
         .chat-messages-scroll::-webkit-scrollbar { width: 5px; }
-        .chat-messages-scroll::-webkit-scrollbar-thumb { background: rgba(255,183,3,0.4); border-radius: 10px; }
+        .chat-messages-scroll::-webkit-scrollbar-thumb { background: rgba(244, 211, 126, 0.5); border-radius: 10px; }
 
         .chat-bubble {
-            max-width: 84%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 13px;
-            line-height: 1.45;
+            position: relative;
+            max-width: 85%;
+            padding: 11px 16px;
+            border-radius: 15px;
+            font-size: 13.5px;
+            line-height: 1.48;
             word-break: break-word;
             animation: popReveal 0.25s ease-out;
         }
         .chat-bubble.mine {
             align-self: flex-end;
-            background: linear-gradient(135deg, rgba(230, 57, 70, 0.85), rgba(158, 25, 36, 0.9));
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, rgba(208, 46, 61, 0.88), rgba(132, 18, 28, 0.92));
+            border: 1px solid rgba(244, 211, 126, 0.55);
             color: #fff;
-            border-bottom-right-radius: 4px;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 6px 20px rgba(185, 28, 28, 0.38), inset 0 1px 0 rgba(255, 243, 196, 0.3);
+        }
+        .chat-bubble.mine::after {
+            content: '✦';
+            position: absolute;
+            right: 6px; bottom: 2px;
+            font-size: 9px;
+            color: var(--gold-bright);
+            opacity: 0.85;
+            pointer-events: none;
         }
         .chat-bubble.theirs {
             align-self: flex-start;
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid rgba(255, 183, 3, 0.35);
-            color: #f8fafc;
-            border-bottom-left-radius: 4px;
+            background: rgba(34, 54, 84, 0.74);
+            border: 1px solid rgba(215, 236, 255, 0.26);
+            color: #f4f8ff;
+            border-bottom-left-radius: 5px;
         }
         .chat-meta {
             font-size: 10px;
-            opacity: 0.82;
-            margin-bottom: 3px;
+            opacity: 0.88;
+            margin-bottom: 4px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.45px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            color: var(--gold-bright);
         }
-        .chat-text {
-            white-space: pre-wrap;
-        }
+        .chat-text { white-space: pre-wrap; }
         .chat-del-btn {
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.65);
-            cursor: pointer;
-            font-size: 11px;
-            padding: 2px 4px;
-            border-radius: 4px;
-            transition: 0.2s;
-            line-height: 1;
+            background: none; border: none; color: rgba(255, 255, 255, 0.7);
+            cursor: pointer; font-size: 11px; padding: 2px 4px; border-radius: 4px;
+            transition: 0.2s; line-height: 1;
         }
-        .chat-del-btn:hover {
-            color: #fef08a;
-            background: rgba(0, 0, 0, 0.25);
-            transform: scale(1.12);
-        }
-        .chat-input-row {
-            display: flex;
-            gap: 8px;
-            align-items: flex-end;
-        }
+        .chat-del-btn:hover { color: var(--gold-bright); background: rgba(0, 0, 0, 0.25); transform: scale(1.12); }
+
+        .chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
         .chat-input-field {
-            flex: 1;
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.18);
-            background: rgba(2, 6, 18, 0.8);
-            color: #fff;
-            font-family: inherit;
-            font-size: 14px;
-            line-height: 1.4;
-            outline: none;
-            resize: none;
-            min-height: 44px;
-            max-height: 150px;
-            overflow-y: auto;
+            flex: 1; padding: 12px 14px;
+            border-radius: 13px; border: 1px solid rgba(220, 238, 255, 0.26);
+            background: rgba(255, 255, 255, 0.08); color: #fff;
+            font-family: inherit; font-size: 16px; line-height: 1.4;
+            outline: none; resize: none; min-height: 46px; max-height: 150px; overflow-y: auto;
         }
+        .chat-input-field::placeholder { color: rgba(210, 226, 248, 0.55); font-size: 13.5px; }
         .chat-input-field:focus { border-color: var(--gold); }
         .chat-send-btn {
-            height: 44px;
-            padding: 0 16px;
-            border-radius: 12px;
-            border: none;
-            background: var(--gold);
-            color: #1e1b08;
-            font-weight: 800;
-            cursor: pointer;
-            transition: 0.2s;
-            flex-shrink: 0;
+            height: 46px; width: 50px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 248, 214, 0.72);
+            background: linear-gradient(145deg, #f8d882, #c7902e);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer; transition: 0.2s; flex-shrink: 0;
+            box-shadow: 0 4px 18px rgba(244, 211, 126, 0.45);
         }
-        .chat-send-btn:hover { background: #fcd34d; transform: scale(1.03); }
+        .chat-send-btn:hover { filter: brightness(1.1); transform: scale(1.04); }
 
-        /* ====== ПЕРСОНАЛЬНАЯ 3D ЕЛКА И УЛЬТРА-3D ГЛОБУСЫ С НИТКОЙ ====== */
+        /* ====== ПЕРСОНАЛЬНАЯ ЁЛКА (images/tree.png) И СТЕКЛЯННЫЕ ШАРЫ ====== */
         .tree-letters-layout {
             display: grid;
             grid-template-columns: 1.05fr 1fr;
@@ -671,339 +779,273 @@
         }
         .my-tree-stage {
             position: relative;
-            width: 100%;
-            max-width: 340px;
-            height: 415px;
+            width: 100%; max-width: 350px; height: 440px;
             margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(circle at 50% 52%, rgba(16, 185, 129, 0.22) 0%, rgba(255, 183, 3, 0.1) 48%, transparent 74%);
+            display: flex; align-items: center; justify-content: center;
         }
-        .my-tree-svg {
+        .my-tree-img {
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.8));
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.65));
         }
 
         .globe-ornament {
             position: absolute;
-            width: 46px; height: 46px;
-            border-radius: 50%;
+            width: 56px;
+            height: 56px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
-            font-size: 15px;
-            box-shadow: 
-                0 12px 20px rgba(0, 0, 0, 0.75),
-                inset -8px -10px 16px rgba(0, 0, 0, 0.65),
-                inset 5px 5px 12px rgba(255, 255, 255, 0.65),
-                inset 0 -3px 6px rgba(255, 255, 255, 0.35);
-            transform-origin: 50% -22px;
-            transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.25s;
+            color: #fffdf5;
+            font-size: 14px;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform-origin: 50% -14px;
+            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
             z-index: 6;
-            animation: pendulumSwing 3.4s ease-in-out infinite alternate;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.68));
+            animation: pendulumSwing 3.8s ease-in-out infinite alternate;
+            will-change: transform;
         }
-
+        .globe-ornament i {
+            margin-top: 8px;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+            z-index: 2;
+        }
         .globe-string {
             position: absolute;
-            top: -24px;
+            top: -16px;
             left: 50%;
             transform: translateX(-50%);
-            width: 2px;
+            width: 1.5px;
             height: 18px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.25), #fde047 50%, #b45309);
-            box-shadow: 0 0 4px rgba(253, 224, 71, 0.5);
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), #fde68a 60%, #b45309);
             pointer-events: none;
             z-index: -1;
         }
-        .globe-string::after {
-            content: '';
-            position: absolute;
-            bottom: -3px; left: 50%;
-            transform: translateX(-50%);
-            width: 7px; height: 5px;
-            border: 1.8px solid #fde047;
-            border-radius: 50%;
-        }
-
-        .globe-ornament::before {
-            content: '';
-            position: absolute;
-            top: -7px; left: 50%;
-            transform: translateX(-50%);
-            width: 14px; height: 8px;
-            background: linear-gradient(90deg, #78350f 0%, #fde047 35%, #ffffff 50%, #d97706 75%, #451a03 100%);
-            border-radius: 3px 3px 1px 1px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.6);
-        }
-
-        .globe-ornament::after {
-            content: '';
-            position: absolute;
-            top: 6px; left: 7px;
-            width: 13px; height: 8px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.05) 100%);
-            transform: rotate(-32deg);
-            pointer-events: none;
-        }
-
-        .globe-ornament:hover, .globe-ornament:active {
+        .globe-ornament:hover,
+        .globe-ornament:active {
             transform: scale(1.24) rotate(0deg) !important;
-            z-index: 20;
-            filter: drop-shadow(0 0 14px rgba(255, 183, 3, 0.8));
+            z-index: 25;
         }
-
         .globe-sender-tag {
             position: absolute;
-            bottom: -18px;
-            background: rgba(4, 10, 22, 0.94);
-            border: 1px solid rgba(255, 183, 3, 0.6);
-            color: #fef08a;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 88px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: linear-gradient(180deg, rgba(16, 28, 52, 0.94), rgba(8, 15, 30, 0.96));
+            border: 1px solid rgba(244, 211, 126, 0.72);
+            color: var(--gold-bright);
             font-size: 9px;
             font-weight: 700;
-            padding: 1.5px 6px;
-            border-radius: 6px;
+            letter-spacing: 0.2px;
+            padding: 2px 7px;
+            border-radius: 999px;
             white-space: nowrap;
             pointer-events: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
         }
-
         @keyframes pendulumSwing {
-            0%   { transform: rotate(-5deg); }
+            0% { transform: rotate(-5deg); }
             100% { transform: rotate(5deg); }
         }
 
-        .orb-red    { background: radial-gradient(circle at 30% 28%, #ffb3c1 0%, #ff4d5a 22%, #d90429 62%, #4a040a 100%); }
-        .orb-gold   { background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fde047 22%, #d97706 64%, #451a03 100%); }
-        .orb-blue   { background: radial-gradient(circle at 30% 28%, #e0f2fe 0%, #38bdf8 22%, #0369a1 64%, #082f49 100%); }
-        .orb-green  { background: radial-gradient(circle at 30% 28%, #d1fae5 0%, #34d399 22%, #047857 64%, #022c22 100%); }
-        .orb-purple { background: radial-gradient(circle at 30% 28%, #fae8ff 0%, #c084fc 22%, #7e22ce 64%, #2e1065 100%); }
+        .orb-red    { background-image: url('images/orb-red.png'); }
+        .orb-gold   { background-image: url('images/orb-gold.png'); }
+        .orb-blue   { background-image: url('images/orb-blue.png'); }
+        .orb-green  { background-image: url('images/orb-green.png'); }
+        .orb-purple { background-image: url('images/orb-purple.png'); }
 
-        .color-picker-row {
-            display: flex;
-            gap: 12px;
-            margin: 6px 0 12px;
-        }
+        .color-picker-row { display: flex; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
         .color-dot {
-            width: 34px; height: 34px;
-            border-radius: 50%;
+            width: 42px;
+            height: 42px;
             cursor: pointer;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 50%;
             border: 2px solid transparent;
-            box-shadow: inset -4px -4px 8px rgba(0,0,0,0.5), inset 3px 3px 6px rgba(255,255,255,0.5), 0 4px 8px rgba(0,0,0,0.4);
-            transition: 0.2s;
+            transition: transform 0.2s ease, border-color 0.2s ease;
         }
+        .color-dot:hover { transform: scale(1.12); }
         .color-dot.selected {
-            border-color: #fff;
+            border-color: var(--gold-bright);
             transform: scale(1.18);
-            box-shadow: 0 0 14px rgba(255,255,255,0.75), inset 3px 3px 6px rgba(255,255,255,0.6);
         }
 
-        /* ====== 3D КОРОБКА ПОДАРКА ====== */
-        .gift-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 5px; }
+        /* ====== ПОДАРОЧНАЯ КОРОБКА (images/gift.png) ====== */
+        .gift-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 22px; }
         .svg-gift-container {
-            width: 220px; height: 230px; margin: 12px auto 16px;
+            width: 270px; height: 270px; margin: 12px auto 14px;
             cursor: pointer; position: relative;
-            filter: drop-shadow(0 25px 30px rgba(0, 0, 0, 0.7));
-            animation: giftIdle 3.2s ease-in-out infinite;
+            will-change: transform;
+            animation: giftFloat 3.2s ease-in-out infinite;
         }
-        @keyframes giftIdle {
+        .gift-box-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.65));
+            transition: transform 0.25s ease;
+        }
+        .svg-gift-container:hover .gift-box-img {
+            transform: scale(1.06) rotate(-2deg);
+        }
+
+        @keyframes giftFloat {
             0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-10px) rotate(-2deg); }
-            75% { transform: translateY(-6px) rotate(2deg); }
+            35% { transform: translateY(-10px) rotate(-1.5deg); }
+            70% { transform: translateY(-5px) rotate(1.5deg); }
         }
-        .gift-lid-group {
-            transition: transform 0.75s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.6s ease;
-            transform-origin: center;
+
+        .svg-gift-container.opening {
+            animation: giftOpenBurst 0.78s cubic-bezier(0.3, 1.3, 0.4, 1) forwards;
         }
-        .svg-gift-container.opening .gift-lid-group {
-            transform: translateY(-120px) rotate(18deg) scale(1.05); opacity: 0;
-        }
-        .svg-gift-container.opening { animation: giftPopOut 0.85s ease forwards; }
-        @keyframes giftPopOut {
-            0% { transform: scale(1); opacity: 1; }
-            45% { transform: scale(1.1); opacity: 1; }
-            100% { transform: scale(0.2); opacity: 0; }
+        @keyframes giftOpenBurst {
+            0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+            20%  { transform: scale(1.06) rotate(-7deg); }
+            40%  { transform: scale(1.1) rotate(7deg); }
+            65%  { transform: scale(1.22) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0.15) translateY(-40px); opacity: 0; }
         }
 
         .target-reveal-box {
             display: none; width: 100%; text-align: left;
             animation: popReveal 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
         }
-        @keyframes popReveal { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+        @keyframes popReveal { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 
         .target-badge {
             text-align: center;
-            background: radial-gradient(circle, rgba(255,183,3,0.22) 0%, rgba(230,57,70,0.18) 100%);
+            background: radial-gradient(circle, rgba(244, 211, 126, 0.22) 0%, rgba(185, 28, 28, 0.18) 100%);
             border: 1.5px solid var(--gold); border-radius: 20px; padding: 18px; margin-bottom: 18px;
         }
-        .target-badge span { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.5px; color: #cbd5e1; }
+        .target-badge span { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); }
         .target-name-title {
-            font-family: 'Pacifico', cursive; font-size: 36px; color: var(--gold);
-            text-shadow: 0 3px 15px rgba(255, 183, 3, 0.4); margin-top: 4px;
+            font-family: 'Pacifico', cursive; font-size: 36px; color: var(--gold-bright);
+            text-shadow: 0 3px 16px rgba(244, 211, 126, 0.45); margin-top: 4px;
         }
 
         .target-info-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
         .target-info-row {
-            background: rgba(4, 10, 22, 0.55); border-left: 3px solid var(--gold);
-            padding: 10px 14px; border-radius: 0 12px 12px 0; font-size: 13.5px;
+            background: rgba(10, 22, 43, 0.58);
+            border: 1px solid rgba(220, 238, 255, 0.16);
+            border-left: 3px solid var(--gold);
+            padding: 11px 14px; border-radius: 0 12px 12px 0; font-size: 13.5px;
         }
-        .target-info-row strong { display: block; color: var(--gold); font-size: 11.5px; text-transform: uppercase; margin-bottom: 3px; }
+        .target-info-row strong { display: block; color: var(--gold); font-size: 11.5px; text-transform: uppercase; margin-bottom: 4px; }
 
-        /* ====== МОДАЛЬНОЕ ОКНО ДЛЯ СЕКРЕТНЫХ ПИСЕМ ====== */
+        /* ====== МОДАЛЬНОЕ ОКНО ПИСЕМ ====== */
         .letter-modal-backdrop {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(2, 6, 18, 0.82);
-            backdrop-filter: blur(10px);
-            z-index: 100;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            position: fixed; inset: 0;
+            background: rgba(3, 8, 20, 0.86);
+            backdrop-filter: blur(8px);
+            z-index: 100; display: none;
+            align-items: center; justify-content: center; padding: 20px;
         }
         .letter-modal-backdrop.open { display: flex; }
 
         .letter-modal-card {
-            background: linear-gradient(145deg, #0f2242 0%, #071124 100%);
-            border: 2px solid var(--gold);
-            border-radius: 26px;
-            max-width: 430px;
-            width: 100%;
-            padding: 28px 24px;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(255, 183, 3, 0.25);
+            background: linear-gradient(155deg, rgba(22, 42, 76, 0.96) 0%, rgba(9, 19, 38, 0.98) 100%);
+            border: 1.5px solid var(--gold);
+            border-radius: 26px; max-width: 430px; width: 100%;
+            padding: 28px 24px; text-align: center; position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
             animation: popReveal 0.35s ease-out;
         }
         .modal-close-x {
-            position: absolute;
-            top: 14px; right: 18px;
-            background: none; border: none;
-            color: #94a3b8; font-size: 24px;
-            cursor: pointer;
+            position: absolute; top: 14px; right: 18px;
+            background: none; border: none; color: #94a3b8; font-size: 26px; cursor: pointer;
         }
         .lock-icon-3d {
-            width: 72px; height: 72px;
-            border-radius: 50%;
-            background: rgba(255, 183, 3, 0.15);
-            border: 2px solid var(--gold);
+            width: 72px; height: 72px; border-radius: 50%;
+            background: rgba(244, 211, 126, 0.14); border: 2px solid var(--gold);
             display: flex; align-items: center; justify-content: center;
-            font-size: 30px; color: var(--gold);
-            margin: 0 auto 14px;
-            box-shadow: 0 0 25px rgba(255, 183, 3, 0.3);
+            font-size: 30px; color: var(--gold-bright); margin: 0 auto 14px;
         }
         .ny-countdown-box {
-            background: rgba(0,0,0,0.45);
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 14px;
-            padding: 12px;
-            margin-top: 16px;
-            font-weight: 800;
-            color: var(--gold);
-            font-size: 16px;
-            letter-spacing: 0.5px;
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(244, 211, 126, 0.28);
+            border-radius: 14px; padding: 12px; margin-top: 16px;
+            font-weight: 800; color: var(--gold-bright); font-size: 16px; letter-spacing: 0.5px;
         }
         .letter-paper {
-            background: rgba(255, 251, 235, 0.95);
-            color: #1e293b;
-            padding: 20px;
-            border-radius: 16px;
-            margin-top: 14px;
-            text-align: left;
-            font-size: 14.5px;
-            line-height: 1.6;
-            box-shadow: inset 0 0 15px rgba(180, 83, 9, 0.2);
-            white-space: pre-wrap;
+            background: rgba(255, 251, 235, 0.96); color: #1e293b;
+            padding: 20px; border-radius: 16px; margin-top: 14px; text-align: left;
+            font-size: 14.5px; line-height: 1.6;
+            box-shadow: inset 0 0 15px rgba(180, 83, 9, 0.18); white-space: pre-wrap;
         }
 
-        /* ====== МОДАЛЬНОЕ ОКНО LIGHTBOX ====== */
+        /* ====== LIGHTBOX ====== */
         .photo-lightbox-backdrop {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(2, 5, 14, 0.9);
-            backdrop-filter: blur(12px);
-            z-index: 120;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            cursor: zoom-out;
+            position: fixed; inset: 0;
+            background: rgba(2, 5, 14, 0.92);
+            z-index: 120; display: none; flex-direction: column;
+            align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
         }
         .photo-lightbox-backdrop.open { display: flex; }
-
         .lightbox-close-btn {
-            position: absolute;
-            top: 20px; right: 20px;
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            background: rgba(230, 57, 70, 0.85);
-            border: 1.5px solid rgba(255, 255, 255, 0.35);
-            color: #fff;
-            font-size: 22px;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-            transition: 0.2s;
-            z-index: 125;
+            position: absolute; top: 20px; right: 20px; width: 44px; height: 44px;
+            border-radius: 50%; background: rgba(185, 28, 28, 0.88);
+            border: 1.5px solid rgba(244, 211, 126, 0.55); color: #fff;
+            font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); transition: 0.2s; z-index: 125;
         }
-        .lightbox-close-btn:hover { transform: scale(1.1); background: var(--red); }
-
+        .lightbox-close-btn:hover { transform: scale(1.1); }
         .lightbox-img {
-            max-width: 92vw;
-            max-height: 76dvh;
-            border-radius: 18px;
-            border: 2px solid rgba(255, 183, 3, 0.55);
-            box-shadow: 0 25px 65px rgba(0,0,0,0.85);
-            object-fit: contain;
-            animation: popReveal 0.3s ease-out;
-            cursor: default;
+            max-width: 92vw; max-height: 76dvh; border-radius: 18px;
+            border: 2px solid rgba(244, 211, 126, 0.55);
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85);
+            object-fit: contain; animation: popReveal 0.3s ease-out; cursor: default;
         }
-
         .lightbox-caption {
-            margin-top: 14px;
-            background: rgba(13, 25, 48, 0.9);
-            border: 1px solid rgba(255, 183, 3, 0.4);
-            color: var(--gold);
-            padding: 8px 18px;
-            border-radius: 12px;
-            font-size: 14.5px;
-            font-weight: 700;
-            max-width: 90vw;
-            text-align: center;
-            cursor: default;
+            margin-top: 14px; background: rgba(13, 25, 48, 0.9);
+            border: 1px solid rgba(244, 211, 126, 0.4); color: var(--gold-bright);
+            padding: 8px 18px; border-radius: 12px; font-size: 14.5px; font-weight: 700;
+            max-width: 90vw; text-align: center; cursor: default;
         }
 
-        /* ====== АДАПТАЦИЯ ПОД МОБИЛЬНЫЕ ТЕЛЕФОНЫ ====== */
+        /* ====== АДАПТАЦИЯ ПОД ПЛАНШЕТЫ И МОБИЛЬНЫЕ ====== */
         @media (max-width: 960px) {
             #screen-profile { flex-direction: column; }
             .tree-letters-layout { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 600px) {
-            .top-hud-bar { top: 28px; padding: 0 10px; align-items: flex-start; }
-            .corner-timer { padding: 5px 9px; gap: 6px; }
-            .timer-caption { font-size: 7.5px; padding-right: 5px; }
-            .t-val { font-size: 12.5px; }
-            .logout-btn { padding: 6px 10px; font-size: 11.5px; }
-            .sync-badge, .atmosphere-btn, .hud-unread-alert { padding: 5px 8px; font-size: 10px; }
+            .top-hud-bar { top: 14px; padding: 0 10px; align-items: flex-start; gap: 6px; }
+            .hud-left-group { gap: 6px; max-width: 64%; }
+            .corner-timer { padding: 5px 10px; gap: 6px; }
+            .timer-caption { font-size: 7.5px; padding-right: 6px; }
+            .t-val { font-size: 12px; }
+            .t-lbl { font-size: 6.5px; }
+            .logout-btn, .sync-badge, .atmosphere-btn, .hud-unread-alert { padding: 5px 9px; font-size: 10px; gap: 5px; }
 
-            .moon-3d { width: 65px; height: 65px; top: 82px; left: 4%; }
-            .santa-sleigh-track { width: 290px; top: 85px; }
-            .winter-landscape-3d { height: 135px; }
+            .garland-wrap { width: 100%; }
+            .garland-img { max-height: 76px; object-fit: cover; object-position: top center; }
+            .santa-sleigh-track { width: 300px; top: 84px; }
 
-            .screen { padding: 105px 12px 70px; }
-            .glass-card { padding: 20px 16px; border-radius: 22px; }
+            .screen { padding: 108px 12px 80px; }
+            .glass-card { padding: 20px 15px; border-radius: 22px; }
 
-            .snowglobe-3d-wrap { width: 175px; height: 195px; margin: -55px auto 4px; }
-            .main-title { font-size: 32px; }
-            .section-header h2 { font-size: 23px; }
+            .login-card { padding: 22px 18px 26px; margin-top: 48px; }
+            .snowglobe-3d-wrap { width: 175px; height: 175px; margin: -95px auto 6px; }
+            .main-title { font-size: 34px; }
+            .section-header h2 { font-size: 24px; }
+
+            .my-tree-stage { max-width: 300px; height: 390px; }
+            .globe-ornament { width: 46px; height: 46px; font-size: 12px; }
+            .globe-sender-tag { font-size: 8px; max-width: 74px; padding: 1.5px 6px; }
+
+            .svg-gift-container { width: 220px; height: 220px; }
 
             .bio-grid { grid-template-columns: 1fr; }
             .wish-add-bar { flex-direction: column; }
@@ -1015,237 +1057,20 @@
 </head>
 <body>
 
+    <div class="bg-fixed-layer"></div>
+    <div class="aurora-bg"></div>
     <canvas id="snow-canvas"></canvas>
-    <div class="moon-3d"></div>
 
-    <!-- 1. 3D САНИ САНТЫ И ОЛЕНИ -->
-    <div class="santa-sleigh-track">
-        <svg viewBox="0 0 600 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="sleighBody3D" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ff4d5a"/>
-                    <stop offset="45%" stop-color="#d91b2b"/>
-                    <stop offset="85%" stop-color="#7f0913"/>
-                    <stop offset="100%" stop-color="#4a040a"/>
-                </linearGradient>
-                <linearGradient id="gold3D" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fffbeb"/>
-                    <stop offset="30%" stop-color="#fcd34d"/>
-                    <stop offset="65%" stop-color="#d97706"/>
-                    <stop offset="100%" stop-color="#78350f"/>
-                </linearGradient>
-                <radialGradient id="toySack3D" cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stop-color="#d97706"/>
-                    <stop offset="55%" stop-color="#92400e"/>
-                    <stop offset="100%" stop-color="#451a03"/>
-                </radialGradient>
-                <radialGradient id="deerBody3D" cx="35%" cy="25%" r="75%">
-                    <stop offset="0%" stop-color="#d98a4e"/>
-                    <stop offset="50%" stop-color="#9c511d"/>
-                    <stop offset="100%" stop-color="#4a2106"/>
-                </radialGradient>
-                <linearGradient id="deerNearLeg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#b86428"/>
-                    <stop offset="80%" stop-color="#7c3a0d"/>
-                    <stop offset="100%" stop-color="#291002"/>
-                </linearGradient>
-                <linearGradient id="deerFarLeg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#78350f"/>
-                    <stop offset="85%" stop-color="#451a03"/>
-                    <stop offset="100%" stop-color="#1c0a00"/>
-                </linearGradient>
-                <linearGradient id="antler3D" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fef3c7"/>
-                    <stop offset="100%" stop-color="#a16207"/>
-                </linearGradient>
-                <linearGradient id="magicDust" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#fde047" stop-opacity="0"/>
-                    <stop offset="60%" stop-color="#fbbf24" stop-opacity="0.45"/>
-                    <stop offset="100%" stop-color="#fffbeb" stop-opacity="0.95"/>
-                </linearGradient>
-                <filter id="rudolphGlow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="4" result="blur"/>
-                    <feMerge>
-                        <feMergeNode in="blur"/>
-                        <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                </filter>
-            </defs>
-
-            <path d="M5 145 Q 85 160, 165 130" stroke="url(#magicDust)" stroke-width="6" stroke-linecap="round"/>
-            <path d="M25 155 Q 95 168, 175 138" stroke="url(#magicDust)" stroke-width="2.5" stroke-dasharray="6 6"/>
-            <circle cx="55" cy="148" r="3" fill="#fef08a"/>
-            <circle cx="95" cy="142" r="4" fill="#fffbeb"/>
-            <circle cx="130" cy="135" r="2.5" fill="#fde047"/>
-
-            <g transform="translate(135, 38)">
-                <path d="M12 108 L 122 108 C 145 108, 158 92, 152 76 C 148 68, 138 72, 142 80 C 145 88, 136 100, 120 100 L 12 100 Z" fill="#92400e"/>
-                <path d="M5 114 L 125 114 C 152 114, 166 95, 158 76 C 153 66, 140 70, 145 80 C 149 88, 140 105, 122 105 L 5 105 C -2 105, -2 114, 5 114 Z" fill="url(#gold3D)"/>
-                <rect x="32" y="88" width="7" height="20" rx="3" fill="url(#gold3D)"/>
-                <rect x="98" y="88" width="7" height="20" rx="3" fill="url(#gold3D)"/>
-
-                <ellipse cx="42" cy="52" rx="30" ry="28" fill="url(#toySack3D)"/>
-                <rect x="45" y="20" width="16" height="14" rx="2" transform="rotate(15 45 20)" fill="#2a9d8f" stroke="#fde047" stroke-width="2"/>
-                <path d="M24 32 Q 42 42, 60 32" stroke="#fcd34d" stroke-width="3" fill="none"/>
-
-                <g transform="translate(62, 12)">
-                    <ellipse cx="26" cy="48" rx="22" ry="24" fill="url(#sleighBody3D)"/>
-                    <path d="M12 32 Q 26 40, 40 32" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
-                    <circle cx="28" cy="20" r="12" fill="#fed7aa"/>
-                    <circle cx="33" cy="22" r="3.5" fill="#fb7185" opacity="0.6"/>
-                    <circle cx="37" cy="19" r="2.8" fill="#fca5a5"/>
-                    <path d="M18 22 C 14 35, 26 46, 38 42 C 46 39, 45 26, 36 23 C 32 21, 22 21, 18 22 Z" fill="#ffffff"/>
-                    <path d="M20 25 C 18 34, 28 42, 36 39" stroke="#e2e8f0" stroke-width="2" fill="none"/>
-                    <path d="M14 14 C 18 0, 32 -4, 42 6 L 26 16 Z" fill="url(#sleighBody3D)"/>
-                    <rect x="13" y="11" width="28" height="7" rx="3.5" fill="#ffffff"/>
-                    <circle cx="8" cy="10" r="6" fill="#ffffff"/>
-                    <path d="M32 40 L 52 44" stroke="#b91c1c" stroke-width="9" stroke-linecap="round"/>
-                    <circle cx="55" cy="44" r="5.5" fill="#15803d"/>
-                </g>
-
-                <path d="M8 52 C 5 75, 18 92, 38 92 L 118 92 C 132 92, 142 74, 148 54 C 132 56, 118 68, 102 68 L 48 68 C 32 68, 22 45, 8 52 Z" fill="url(#sleighBody3D)" stroke="url(#gold3D)" stroke-width="2.5"/>
-                <path d="M22 76 L 112 76 C 122 76, 130 68, 134 60" stroke="rgba(255,255,255,0.32)" stroke-width="4" stroke-linecap="round" fill="none"/>
-                <path d="M45 80 Q 75 68, 105 80" stroke="url(#gold3D)" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </g>
-
-            <path d="M252 82 Q 320 96, 388 76" stroke="url(#gold3D)" stroke-width="2.5" fill="none"/>
-            <path d="M252 82 Q 380 104, 502 68" stroke="url(#gold3D)" stroke-width="2" fill="none"/>
-
-            <!-- ОЛЕНЬ 1 -->
-            <g transform="translate(345, 34)">
-                <g class="deer-leg leg-back-far">
-                    <path d="M18 52 L 12 68 L 4 82" stroke="url(#deerFarLeg)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="3" cy="83" r="2.8" fill="#1c0a00"/>
-                </g>
-                <g class="deer-leg leg-front-far">
-                    <path d="M58 50 L 66 65 L 60 80" stroke="url(#deerFarLeg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="59" cy="81" r="2.8" fill="#1c0a00"/>
-                </g>
-                <ellipse cx="10" cy="44" rx="7" ry="4" transform="rotate(-25 10 44)" fill="#fef3c7"/>
-                <ellipse cx="42" cy="48" rx="30" ry="15" fill="url(#deerBody3D)"/>
-                <path d="M56 42 C 64 26, 70 18, 78 18 C 84 18, 82 34, 68 52 Z" fill="url(#deerBody3D)"/>
-                <g class="deer-leg leg-back-near">
-                    <path d="M22 50 L 15 67 L 6 82" stroke="url(#deerNearLeg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="5" cy="83" r="3" fill="#291002"/>
-                </g>
-                <g class="deer-leg leg-front-near">
-                    <path d="M62 50 L 72 64 L 66 80" stroke="url(#deerNearLeg)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="65" cy="81" r="3" fill="#291002"/>
-                </g>
-                <ellipse cx="83" cy="22" rx="13" ry="8" transform="rotate(12 83 22)" fill="url(#deerBody3D)"/>
-                <ellipse cx="73" cy="14" rx="3" ry="7" transform="rotate(-30 73 14)" fill="#78350f"/>
-                <circle cx="85" cy="20" r="2.2" fill="#0f172a"/>
-                <circle cx="85.8" cy="19.3" r="0.8" fill="#ffffff"/>
-                <circle cx="96" cy="23" r="3" fill="#291306"/>
-                <path d="M76 14 C 72 2, 62 -4, 54 -2 M 68 4 L 74 -4 M 63 1 L 64 -7" stroke="url(#antler3D)" stroke-width="3" stroke-linecap="round" fill="none"/>
-                <path d="M60 34 Q 68 44, 72 52" stroke="url(#gold3D)" stroke-width="4" stroke-linecap="round" fill="none"/>
-                <circle cx="66" cy="43" r="3.5" fill="#fde047"/>
-            </g>
-
-            <!-- ОЛЕНЬ 2 (РУДОЛЬФ) -->
-            <g transform="translate(462, 22)">
-                <g class="deer-leg leg-back-near">
-                    <path d="M18 52 L 12 68 L 4 82" stroke="url(#deerFarLeg)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="3" cy="83" r="2.8" fill="#1c0a00"/>
-                </g>
-                <g class="deer-leg leg-front-near">
-                    <path d="M58 50 L 66 65 L 60 80" stroke="url(#deerFarLeg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="59" cy="81" r="2.8" fill="#1c0a00"/>
-                </g>
-                <ellipse cx="10" cy="44" rx="7" ry="4" transform="rotate(-25 10 44)" fill="#fef3c7"/>
-                <ellipse cx="42" cy="48" rx="31" ry="15.5" fill="url(#deerBody3D)"/>
-                <path d="M56 42 C 64 25, 70 16, 79 16 C 85 16, 83 34, 68 52 Z" fill="url(#deerBody3D)"/>
-                <g class="deer-leg leg-back-far">
-                    <path d="M22 50 L 15 67 L 6 82" stroke="url(#deerNearLeg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="5" cy="83" r="3" fill="#291002"/>
-                </g>
-                <g class="deer-leg leg-front-far">
-                    <path d="M62 50 L 72 64 L 66 80" stroke="url(#deerNearLeg)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="65" cy="81" r="3" fill="#291002"/>
-                </g>
-                <ellipse cx="84" cy="21" rx="13.5" ry="8.5" transform="rotate(12 84 21)" fill="url(#deerBody3D)"/>
-                <ellipse cx="74" cy="13" rx="3" ry="7" transform="rotate(-30 74 13)" fill="#78350f"/>
-                <circle cx="86" cy="19" r="2.3" fill="#0f172a"/>
-                <circle cx="86.8" cy="18.3" r="0.8" fill="#ffffff"/>
-                <path d="M77 13 C 73 0, 62 -6, 52 -4 M 69 3 L 76 -6 M 63 0 L 65 -9" stroke="url(#antler3D)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-                <path d="M60 34 Q 68 44, 72 52" stroke="url(#gold3D)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-                <circle cx="66" cy="43" r="4" fill="#fde047"/>
-                <circle cx="98" cy="22" r="5.5" fill="#ff1e1e" filter="url(#rudolphGlow)"/>
-                <circle cx="96.5" cy="20.5" r="2" fill="#ffffff"/>
-            </g>
-        </svg>
+    <!-- 1. ЛЕТЯЩИЕ САНИ САНТЫ И ОЛЕНИ -->
+    <div class="sky-stage">
+        <div class="santa-sleigh-track">
+            <img src="images/santa-sleigh.png" alt="Santa Sleigh" class="santa-sleigh-img">
+        </div>
     </div>
 
-    <!-- 2. 3D ЗИМНИЙ ПЕЙЗАЖ ВНИЗУ -->
-    <svg class="winter-landscape-3d" viewBox="0 0 1440 250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="hillBack3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3b5bdb"/><stop offset="30%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#09132c"/>
-            </linearGradient>
-            <linearGradient id="hillMid3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#93c5fd"/><stop offset="25%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0b1938"/>
-            </linearGradient>
-            <linearGradient id="hillFront3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#eff6ff"/><stop offset="20%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#0f2347"/>
-            </linearGradient>
-            <linearGradient id="pineShade3D" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#34d399"/><stop offset="40%" stop-color="#059669"/><stop offset="100%" stop-color="#022c22"/>
-            </linearGradient>
-            <linearGradient id="snowCap3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#60a5fa"/>
-            </linearGradient>
-            <linearGradient id="trunk3D" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#78350f"/><stop offset="50%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a00"/>
-            </linearGradient>
-            <g id="pineTree3D">
-                <ellipse cx="0" cy="118" rx="34" ry="8" fill="rgba(4, 12, 28, 0.65)"/>
-                <rect x="-7" y="95" width="14" height="24" rx="2" fill="url(#trunk3D)"/>
-                <path d="M0 38 L-48 102 Q 0 114, 48 102 Z" fill="url(#pineShade3D)"/>
-                <path d="M0 38 L-34 82 Q -15 88, 0 80 Q 18 88, 34 82 Z" fill="url(#snowCap3D)" opacity="0.88"/>
-                <path d="M0 14 L-38 72 Q 0 82, 38 72 Z" fill="url(#pineShade3D)"/>
-                <path d="M0 14 L-26 52 Q -10 58, 0 50 Q 12 58, 26 52 Z" fill="url(#snowCap3D)" opacity="0.92"/>
-                <path d="M0 -12 L-28 40 Q 0 48, 28 40 Z" fill="url(#pineShade3D)"/>
-                <path d="M0 -12 L-18 20 Q 0 26, 18 20 Z" fill="url(#snowCap3D)"/>
-            </g>
-        </defs>
-        <path d="M0 250 L0 155 Q 280 95, 620 150 T 1440 130 L 1440 250 Z" fill="url(#hillBack3D)"/>
-        <use href="#pineTree3D" transform="translate(210, 82) scale(0.72)" opacity="0.85"/>
-        <use href="#pineTree3D" transform="translate(1190, 75) scale(0.78)" opacity="0.85"/>
-        <path d="M0 250 L0 175 Q 420 120, 860 178 T 1440 155 L 1440 250 Z" fill="url(#hillMid3D)"/>
-        <use href="#pineTree3D" transform="translate(75, 88) scale(1.15)"/>
-        <use href="#pineTree3D" transform="translate(150, 112) scale(0.92)"/>
-        <use href="#pineTree3D" transform="translate(1355, 82) scale(1.22)"/>
-        <use href="#pineTree3D" transform="translate(1270, 110) scale(0.95)"/>
-        <path d="M0 250 L0 205 Q 360 165, 740 205 T 1440 190 L 1440 250 Z" fill="url(#hillFront3D)"/>
-    </svg>
-
-    <!-- 3. ИНТЕРАКТИВНАЯ ГИРЛЯНДА СВЕРХУ -->
-    <div class="garland-wrap" title="Apasă pe beculețe pentru a le aprinde/stinge!">
-        <svg class="garland-svg" viewBox="0 0 1440 65" preserveAspectRatio="none">
-            <defs>
-                <radialGradient id="bulbR" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#ff4d4d"/><stop offset="100%" stop-color="#990000"/></radialGradient>
-                <radialGradient id="bulbY" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#fde047"/><stop offset="100%" stop-color="#b45309"/></radialGradient>
-                <radialGradient id="bulbG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#34d399"/><stop offset="100%" stop-color="#065f46"/></radialGradient>
-                <radialGradient id="bulbB" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient>
-                <radialGradient id="bulbP" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#e879f9"/><stop offset="100%" stop-color="#701a75"/></radialGradient>
-            </defs>
-            <path d="M0,5 Q180,55 360,5 Q540,55 720,5 Q900,55 1080,5 Q1260,55 1440,5" stroke="#0f172a" stroke-width="4" fill="none"/>
-            <circle class="bulb r" cx="90" cy="24" r="8" fill="url(#bulbR)"/>
-            <circle class="bulb y" cx="180" cy="32" r="8" fill="url(#bulbY)"/>
-            <circle class="bulb g" cx="270" cy="24" r="8" fill="url(#bulbG)"/>
-            <circle class="bulb b" cx="360" cy="8" r="8" fill="url(#bulbB)"/>
-            <circle class="bulb r" cx="450" cy="24" r="8" fill="url(#bulbR)"/>
-            <circle class="bulb y" cx="540" cy="32" r="8" fill="url(#bulbY)"/>
-            <circle class="bulb g" cx="630" cy="24" r="8" fill="url(#bulbG)"/>
-            <circle class="bulb b" cx="720" cy="8" r="8" fill="url(#bulbB)"/>
-            <circle class="bulb r" cx="810" cy="24" r="8" fill="url(#bulbR)"/>
-            <circle class="bulb y" cx="900" cy="32" r="8" fill="url(#bulbY)"/>
-            <circle class="bulb g" cx="990" cy="24" r="8" fill="url(#bulbG)"/>
-            <circle class="bulb b" cx="1080" cy="8" r="8" fill="url(#bulbB)"/>
-            <circle class="bulb r" cx="1170" cy="24" r="8" fill="url(#bulbR)"/>
-            <circle class="bulb y" cx="1260" cy="32" r="8" fill="url(#bulbY)"/>
-            <circle class="bulb g" cx="1350" cy="24" r="8" fill="url(#bulbG)"/>
-        </svg>
+    <!-- 2. ПЫШНАЯ ВЕРХНЯЯ ГИРЛЯНДА -->
+    <div class="garland-wrap" id="garlandWrap">
+        <img src="images/garland.png" alt="Christmas Garland" class="garland-img">
     </div>
 
     <!-- АДАПТИВНЫЙ ВЕРХНИЙ БАР -->
@@ -1264,7 +1089,6 @@
             <button class="atmosphere-btn" onclick="toggleBlizzard()" title="Intensitate ninsoare">
                 <i class="fa-solid fa-snowflake"></i> <span id="snowModeText">Ninsoare</span>
             </button>
-            <!-- Индикатор в шапке о новых сообщениях -->
             <button class="hud-unread-alert" id="hudUnreadBtn" onclick="scrollToUnreadChat()">
                 <i class="fa-solid fa-envelope"></i> <span id="hudUnreadText">1 nou</span>
             </button>
@@ -1282,102 +1106,12 @@
         </div>
     </div>
 
-    <!-- ================= ЭКРАН 1: ВХОД И 3D ГЛОБУС ================= -->
+    <!-- ================= ЭКРАН 1: ВХОД И СНЕЖНЫЙ ШАР ================= -->
     <section id="screen-login" class="screen active">
         <div class="login-card glass-card">
             
-            <div class="snowglobe-3d-wrap">
-                <svg viewBox="0 0 260 285" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <radialGradient id="globeInnerSky" cx="45%" cy="35%" r="70%">
-                            <stop offset="0%" stop-color="#1e3a8a"/><stop offset="65%" stop-color="#0a1936"/><stop offset="100%" stop-color="#020617"/>
-                        </radialGradient>
-                        <radialGradient id="glass3DOverlay" cx="35%" cy="28%" r="70%">
-                            <stop offset="0%" stop-color="rgba(255,255,255,0.45)"/><stop offset="25%" stop-color="rgba(255,255,255,0.08)"/><stop offset="75%" stop-color="rgba(56,189,248,0.06)"/><stop offset="93%" stop-color="rgba(125,211,252,0.38)"/><stop offset="100%" stop-color="rgba(255,255,255,0.75)"/>
-                        </radialGradient>
-                        <linearGradient id="globeTreeCone" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#4ade80"/><stop offset="40%" stop-color="#16a34a"/><stop offset="80%" stop-color="#14532d"/><stop offset="100%" stop-color="#052e16"/>
-                        </linearGradient>
-                        <linearGradient id="mahogany3DBase" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#2a1205"/><stop offset="22%" stop-color="#6b3010"/><stop offset="45%" stop-color="#9a481a"/><stop offset="55%" stop-color="#7c3611"/><stop offset="85%" stop-color="#3d1906"/><stop offset="100%" stop-color="#1c0a02"/>
-                        </linearGradient>
-                        <linearGradient id="brass3D" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#78350f"/><stop offset="25%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#fef08a"/><stop offset="75%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
-                        </linearGradient>
-                        <clipPath id="sphereClip"><circle cx="130" cy="122" r="98"/></clipPath>
-                    </defs>
-
-                    <ellipse cx="130" cy="268" rx="95" ry="12" fill="rgba(0,0,0,0.65)"/>
-
-                    <g clip-path="url(#sphereClip)">
-                        <circle cx="130" cy="122" r="98" fill="url(#globeInnerSky)"/>
-                        <path d="M25 162 Q 85 142, 145 156 T 235 152 L 235 230 L 25 230 Z" fill="#93c5fd" opacity="0.5"/>
-
-                        <g transform="translate(52, 118)">
-                            <polygon points="0,16 18,2 38,16 38,42 0,42" fill="#9a3412"/>
-                            <rect x="36" y="16" width="18" height="26" fill="#5c1c07"/>
-                            <rect x="38" y="2" width="7" height="14" fill="#451a03"/>
-                            <path d="M-4 18 L 18 0 L 42 18 Q 18 22, -4 18 Z" fill="#ffffff"/>
-                            <path d="M18 0 L 42 18 L 58 16 L 36 0 Z" fill="#dbeafe"/>
-                            <rect x="12" y="20" width="14" height="14" rx="2" fill="#fef08a" stroke="#451a03" stroke-width="1.5"/>
-                            <line x1="19" y1="20" x2="19" y2="34" stroke="#451a03" stroke-width="1.5"/>
-                            <line x1="12" y1="27" x2="26" y2="27" stroke="#451a03" stroke-width="1.5"/>
-                        </g>
-
-                        <g transform="translate(148, 36)">
-                            <ellipse cx="0" cy="125" rx="44" ry="10" fill="rgba(15, 23, 42, 0.55)"/>
-                            <rect x="-8" y="102" width="16" height="22" rx="3" fill="url(#trunk3D)"/>
-                            <path d="M0 44 L-52 108 C -25 122, 25 122, 52 108 Z" fill="url(#globeTreeCone)"/>
-                            <path d="M-52 108 C -35 115, -18 104, 0 112 C 18 104, 35 115, 52 108 C 35 100, -35 100, -52 108 Z" fill="#ffffff" opacity="0.9"/>
-                            <path d="M0 24 L-42 82 C -20 94, 20 94, 42 82 Z" fill="url(#globeTreeCone)"/>
-                            <path d="M-42 82 C -25 88, -12 78, 0 85 C 12 78, 25 88, 42 82 C 28 75, -28 75, -42 82 Z" fill="#ffffff" opacity="0.92"/>
-                            <path d="M0 6 L-32 56 C -15 66, 15 66, 32 56 Z" fill="url(#globeTreeCone)"/>
-                            <path d="M-32 56 C -18 62, -8 54, 0 59 C 8 54, 18 62, 32 56 C 20 50, -20 50, -32 56 Z" fill="#ffffff" opacity="0.95"/>
-                            <path d="M0 -10 L-20 32 C -8 38, 8 38, 20 32 Z" fill="url(#globeTreeCone)"/>
-                            <path d="M-14 26 Q 0 36, 18 28" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 4" fill="none"/>
-                            <path d="M-26 52 Q 0 66, 28 50" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 4" fill="none"/>
-                            <path d="M-38 80 Q 0 98, 40 78" stroke="#fde047" stroke-width="3" stroke-dasharray="3 5" fill="none"/>
-                            <circle cx="-12" cy="44" r="5.5" fill="url(#bulbR)"/>
-                            <circle cx="14" cy="48" r="5" fill="url(#bulbY)"/>
-                            <circle cx="-20" cy="70" r="6" fill="url(#bulbB)"/>
-                            <circle cx="6" cy="74" r="5.5" fill="url(#bulbR)"/>
-                            <circle cx="24" cy="72" r="5" fill="url(#bulbG)"/>
-                            <circle cx="-28" cy="96" r="6.5" fill="url(#bulbY)"/>
-                            <circle cx="-4" cy="98" r="6" fill="url(#bulbG)"/>
-                            <circle cx="20" cy="96" r="6.5" fill="url(#bulbR)"/>
-                            <polygon points="0,-24 4,-13 16,-13 7,-6 10,5 0,-2 -10,5 -7,-6 -16,-13 -4,-13" fill="url(#brass3D)" stroke="#fef08a" stroke-width="1"/>
-                        </g>
-
-                        <path d="M25 168 Q 90 148, 150 164 T 235 162 L 235 230 L 25 230 Z" fill="url(#hillFront3D)"/>
-                        <rect x="108" y="152" width="16" height="14" rx="2" fill="#e63946"/>
-                        <rect x="114" y="152" width="4" height="14" fill="#ffb703"/>
-                        <rect x="128" y="156" width="14" height="12" rx="2" fill="#3b82f6"/>
-                        <rect x="133" y="156" width="4" height="12" fill="#fef08a"/>
-
-                        <g class="globe-snow-layer1" fill="#ffffff">
-                            <circle cx="75" cy="60" r="3" opacity="0.9"/><circle cx="115" cy="45" r="2.2" opacity="0.8"/><circle cx="185" cy="58" r="3.2" opacity="0.9"/><circle cx="95" cy="95" r="2.6" opacity="0.85"/><circle cx="195" cy="105" r="2.4" opacity="0.85"/><circle cx="65" cy="115" r="2.8" opacity="0.9"/>
-                        </g>
-                        <g class="globe-snow-layer2" fill="#e0f2fe">
-                            <circle cx="90" cy="72" r="2" opacity="0.75"/><circle cx="140" cy="62" r="2.5" opacity="0.8"/><circle cx="172" cy="85" r="2" opacity="0.75"/><circle cx="115" cy="122" r="2.8" opacity="0.85"/>
-                        </g>
-                    </g>
-
-                    <circle cx="130" cy="122" r="98" fill="url(#glass3DOverlay)" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
-                    <path d="M 56 78 A 82 82 0 0 1 124 36" stroke="rgba(255,255,255,0.78)" stroke-width="7" stroke-linecap="round" fill="none"/>
-                    <path d="M 48 96 A 84 84 0 0 1 52 86" stroke="rgba(255,255,255,0.55)" stroke-width="5" stroke-linecap="round" fill="none"/>
-                    <path d="M 206 155 A 84 84 0 0 1 165 198" stroke="rgba(186,230,253,0.45)" stroke-width="4" stroke-linecap="round" fill="none"/>
-
-                    <ellipse cx="130" cy="202" rx="76" ry="12" fill="url(#brass3D)"/>
-                    <path d="M54 202 C 54 214, 206 214, 206 202 L 202 212 C 202 222, 58 222, 58 212 Z" fill="url(#brass3D)"/>
-                    <path d="M56 210 L 204 210 L 222 256 C 222 268, 38 268, 38 256 Z" fill="url(#mahogany3DBase)"/>
-                    <path d="M78 214 L 70 256" stroke="rgba(255,255,255,0.16)" stroke-width="8" stroke-linecap="round"/>
-                    <ellipse cx="130" cy="258" rx="94" ry="12" fill="#291004" stroke="url(#brass3D)" stroke-width="2"/>
-
-                    <path d="M88 226 Q 130 232, 172 226 L 175 246 Q 130 252, 85 246 Z" fill="url(#brass3D)" stroke="#78350f" stroke-width="1.5"/>
-                    <circle cx="92" cy="236" r="2" fill="#78350f"/>
-                    <circle cx="168" cy="236" r="2" fill="#78350f"/>
-                    <text x="130" y="243" font-size="13" font-weight="800" fill="#3d1906" text-anchor="middle" font-family="Montserrat" letter-spacing="1.5">2027</text>
-                </svg>
+            <div class="snowglobe-3d-wrap" id="snowglobeWrap" onclick="shakeSnowglobe()" title="Scutură globul! ✨">
+                <img src="images/snowglobe.png" alt="Snowglobe 2027" class="snowglobe-img">
             </div>
 
             <h1 class="main-title">Secret Santa</h1>
@@ -1417,7 +1151,7 @@
             <div class="glass-card">
                 <div class="section-header">
                     <h2 id="profileGreeting">Salut!</h2>
-                    <span style="font-size: 11.5px; color:#94a3b8;"><i class="fa-solid fa-cloud"></i> Salvat în Cloud</span>
+                    <span class="section-pill-tag"><i class="fa-solid fa-cloud"></i> Salvat în Cloud</span>
                 </div>
 
                 <div class="bio-grid">
@@ -1451,7 +1185,7 @@
             <div class="glass-card">
                 <div class="section-header">
                     <h2>Wishlist-ul Meu 🎁</h2>
-                    <span style="font-size: 11.5px; color:#94a3b8;"><i class="fa-solid fa-magnifying-glass-plus"></i> Apasă pe poză pentru a mări</span>
+                    <span class="section-pill-tag"><i class="fa-solid fa-magnifying-glass-plus"></i> Apasă pe poză pentru a mări</span>
                 </div>
 
                 <div class="wish-add-bar">
@@ -1470,7 +1204,7 @@
                 <div class="wishlist-items-grid" id="myWishlistGrid"></div>
             </div>
 
-            <!-- Блок 3: АНОНИМНЫЙ ЧАТ ОТ МОЕГО ТАЙНОГО САНТЫ + БЕЙДЖ НЕПРОЧИТАННЫХ -->
+            <!-- Блок 3: АНОНИМНЫЙ ЧАТ ОТ МОЕГО ТАЙНОГО САНТЫ -->
             <div class="glass-card" id="mySantaChatCard">
                 <div class="section-header">
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1484,10 +1218,10 @@
                         <button class="mark-read-btn" id="mySantaMarkReadBtn" style="display:none;" onclick="markChatAsRead('mySanta')">
                             <i class="fa-solid fa-check-double"></i> Citit
                         </button>
-                        <span style="font-size: 11.5px; color:#94a3b8;"><i class="fa-solid fa-user-secret"></i> Anonim</span>
+                        <span class="section-pill-tag"><i class="fa-solid fa-user-secret"></i> Anonim</span>
                     </div>
                 </div>
-                <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px;">
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">
                     Dacă Secret Santa al tău are întrebări despre cadou (mărime, preferințe), îți va scrie aici:
                 </p>
                 <div class="chat-box-container" style="margin-top:0;" onclick="markChatAsRead('mySanta')">
@@ -1499,194 +1233,29 @@
                 </div>
             </div>
 
-            <!-- Блок 4: 3D ЕЛКА С НАСТОЯЩИМИ СВЕТЯЩИМИСЯ ГИРЛЯНДАМИ -->
+            <!-- Блок 4: ПЕРСОНАЛЬНАЯ ЁЛКА С ПИСЬМАМИ -->
             <div class="glass-card">
                 <div class="section-header">
                     <h2>Bradul cu Scrisori 🎄</h2>
-                    <span style="font-size: 11.5px; color: var(--gold); font-weight: 600;">
+                    <span class="section-pill-tag" style="color: var(--gold-bright); border-color: rgba(244,211,126,0.38);">
                         <i class="fa-solid fa-lock"></i> Se deschid pe 1 Ianuarie, 00:00
                     </span>
                 </div>
 
                 <div class="tree-letters-layout">
                     <div>
-                        <p id="myGlobesHint" style="font-size: 12.5px; color: #cbd5e1; text-align: center; margin-bottom: 8px;">
+                        <p id="myGlobesHint" style="font-size: 12.5px; color: var(--text-muted); text-align: center; margin-bottom: 8px;">
                             Globurile tale (<span id="myGlobesCount">0</span>).
                         </p>
                         <div class="my-tree-stage" id="myTreeStage">
-                            <svg class="my-tree-svg" viewBox="0 0 290 365" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <radialGradient id="pine3DTierLight" cx="30%" cy="18%" r="82%">
-                                        <stop offset="0%" stop-color="#a7f3d0"/>
-                                        <stop offset="22%" stop-color="#34d399"/>
-                                        <stop offset="55%" stop-color="#059669"/>
-                                        <stop offset="85%" stop-color="#064e3b"/>
-                                        <stop offset="100%" stop-color="#011c15"/>
-                                    </radialGradient>
-                                    <radialGradient id="pine3DTierDeep" cx="34%" cy="15%" r="82%">
-                                        <stop offset="0%" stop-color="#6ee7b7"/>
-                                        <stop offset="30%" stop-color="#10b981"/>
-                                        <stop offset="68%" stop-color="#047857"/>
-                                        <stop offset="92%" stop-color="#022c22"/>
-                                        <stop offset="100%" stop-color="#01110d"/>
-                                    </radialGradient>
-                                    <linearGradient id="branchHighlight3D" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#d1fae5" stop-opacity="0.7"/>
-                                        <stop offset="50%" stop-color="#10b981" stop-opacity="0.35"/>
-                                        <stop offset="100%" stop-color="#022c22" stop-opacity="0"/>
-                                    </linearGradient>
-
-                                    <filter id="tierShadow3D" x="-18%" y="-12%" width="136%" height="140%">
-                                        <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#000a07" flood-opacity="0.82"/>
-                                    </filter>
-
-                                    <linearGradient id="snow3DPuff" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#ffffff"/>
-                                        <stop offset="55%" stop-color="#e0f2fe"/>
-                                        <stop offset="85%" stop-color="#7dd3fc"/>
-                                        <stop offset="100%" stop-color="#0284c7"/>
-                                    </linearGradient>
-
-                                    <linearGradient id="starFacetBright" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#ffffff"/>
-                                        <stop offset="35%" stop-color="#fef08a"/>
-                                        <stop offset="100%" stop-color="#f59e0b"/>
-                                    </linearGradient>
-                                    <linearGradient id="starFacetMid" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#fde047"/>
-                                        <stop offset="60%" stop-color="#d97706"/>
-                                        <stop offset="100%" stop-color="#92400e"/>
-                                    </linearGradient>
-                                    <linearGradient id="starFacetDark" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#b45309"/>
-                                        <stop offset="70%" stop-color="#78350f"/>
-                                        <stop offset="100%" stop-color="#3d1906"/>
-                                    </linearGradient>
-                                    <filter id="starGlow3D" x="-40%" y="-40%" width="180%" height="180%">
-                                        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#fbbf24" flood-opacity="0.7"/>
-                                    </filter>
-                                    <filter id="cordGlow" x="-20%" y="-20%" width="140%" height="140%">
-                                        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#fbbf24" flood-opacity="0.65"/>
-                                    </filter>
-                                </defs>
-
-                                <ellipse cx="145" cy="346" rx="100" ry="13" fill="rgba(0,0,0,0.72)"/>
-                                <ellipse cx="145" cy="343" rx="80" ry="9" fill="url(#snow3DPuff)" opacity="0.4"/>
-
-                                <rect x="128" y="278" width="34" height="42" rx="4" fill="url(#trunk3D)"/>
-                                <path d="M135 280 C 133 292, 136 305, 134 316 M148 280 C 150 294, 147 306, 149 316" stroke="#1c0a00" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-                                <path d="M100 306 L190 306 L177 346 C 177 351, 113 351, 113 346 Z" fill="url(#mahogany3DBase)" stroke="url(#brass3D)" stroke-width="2"/>
-                                <path d="M116 310 L122 345" stroke="rgba(255,255,255,0.18)" stroke-width="6" stroke-linecap="round"/>
-                                <path d="M98 306 Q 145 315, 192 306" stroke="url(#brass3D)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-                                <path d="M106 328 Q 145 336, 184 328" stroke="url(#brass3D)" stroke-width="4" fill="none"/>
-
-                                <!-- ЯРУС 1 -->
-                                <g filter="url(#tierShadow3D)">
-                                    <path d="M145 170 C 108 214, 58 254, 18 286 L 44 280 L 32 298 Q 62 304, 80 288 L 74 304 Q 108 310, 126 292 L 145 310 L 164 292 Q 182 310, 216 304 L 210 288 Q 228 304, 258 298 L 246 280 L 272 286 C 232 254, 182 214, 145 170 Z" fill="url(#pine3DTierDeep)"/>
-                                    <path d="M145 182 C 115 225, 75 262, 36 292 Q 72 288, 95 270 Q 90 292, 118 288 Q 132 275, 145 304 Z" fill="url(#branchHighlight3D)"/>
-                                    <path d="M145 195 L 62 282 M145 202 L 96 290 M145 205 L 128 292 M145 205 L 162 292 M145 202 L 194 290 M145 195 L 228 282" stroke="#6ee7b7" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.4"/>
-                                    <path d="M32 298 Q 56 286, 80 288 Q 60 304, 32 298 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M126 292 L 145 309 L 164 292 Q 145 299, 126 292 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M210 288 Q 234 286, 258 298 Q 230 304, 210 288 Z" fill="url(#snow3DPuff)"/>
-                                </g>
-
-                                <!-- ЯРУС 2 -->
-                                <g filter="url(#tierShadow3D)">
-                                    <path d="M145 124 C 112 165, 68 202, 34 234 L 58 228 L 46 246 Q 76 250, 94 235 L 90 250 Q 118 256, 132 240 L 145 256 L 158 240 Q 172 256, 200 250 L 196 235 Q 214 250, 244 246 L 232 228 L 256 234 C 222 202, 178 165, 145 124 Z" fill="url(#pine3DTierLight)"/>
-                                    <path d="M145 135 C 120 174, 84 208, 50 240 Q 82 236, 102 222 Q 100 240, 126 238 L 145 250 Z" fill="url(#branchHighlight3D)"/>
-                                    <path d="M145 148 L 76 230 M145 154 L 112 238 M145 154 L 178 238 M145 148 L 214 230" stroke="#a7f3d0" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.45"/>
-                                    <path d="M46 246 Q 70 235, 94 235 Q 74 250, 46 246 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M132 240 L 145 255 L 158 240 Q 145 246, 132 240 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M196 235 Q 220 235, 244 246 Q 216 250, 196 235 Z" fill="url(#snow3DPuff)"/>
-                                </g>
-
-                                <!-- ЯРУС 3 -->
-                                <g filter="url(#tierShadow3D)">
-                                    <path d="M145 80 C 116 116, 82 148, 52 178 L 74 174 L 64 190 Q 92 194, 108 180 L 106 194 Q 128 198, 145 184 Q 162 198, 184 194 L 182 180 Q 198 194, 226 190 L 216 174 L 238 178 C 208 148, 174 116, 145 80 Z" fill="url(#pine3DTierDeep)"/>
-                                    <path d="M145 90 C 124 124, 94 154, 66 184 Q 96 180, 114 168 L 145 184 Z" fill="url(#branchHighlight3D)"/>
-                                    <path d="M145 102 L 90 174 M145 106 L 126 180 M145 106 L 164 180 M145 102 L 200 174" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.45"/>
-                                    <path d="M64 190 Q 86 180, 108 180 Q 88 194, 64 190 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M182 180 Q 204 180, 226 190 Q 202 194, 182 180 Z" fill="url(#snow3DPuff)"/>
-                                </g>
-
-                                <!-- ЯРУС 4 -->
-                                <g filter="url(#tierShadow3D)">
-                                    <path d="M145 44 C 122 76, 96 104, 74 128 L 92 124 L 84 138 Q 110 142, 124 130 L 145 142 L 166 130 Q 180 142, 206 138 L 198 124 L 216 128 C 194 104, 168 76, 145 44 Z" fill="url(#pine3DTierLight)"/>
-                                    <path d="M145 52 C 128 82, 106 108, 86 132 Q 112 128, 145 138 Z" fill="url(#branchHighlight3D)"/>
-                                    <path d="M145 62 L 102 124 M145 66 L 145 130 M145 62 L 188 124" stroke="#d1fae5" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" opacity="0.5"/>
-                                    <path d="M84 138 Q 104 128, 124 130 Q 106 141, 84 138 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M166 130 Q 186 128, 206 138 Q 184 141, 166 130 Z" fill="url(#snow3DPuff)"/>
-                                </g>
-
-                                <!-- ЯРУС 5 -->
-                                <g filter="url(#tierShadow3D)">
-                                    <path d="M145 18 C 128 44, 110 66, 94 88 L 114 84 L 124 94 L 145 86 L 166 94 L 176 84 L 196 88 C 180 66, 162 44, 145 18 Z" fill="url(#pine3DTierDeep)"/>
-                                    <path d="M145 24 L 112 82 Q 130 88, 145 84 Z" fill="url(#branchHighlight3D)"/>
-                                    <path d="M94 88 Q 110 82, 124 94 Q 106 92, 94 88 Z" fill="url(#snow3DPuff)"/>
-                                    <path d="M166 94 Q 180 82, 196 88 Q 184 92, 166 94 Z" fill="url(#snow3DPuff)"/>
-                                </g>
-
-                                <!-- 3D ГИРЛЯНДЫ НА ЕЛКЕ -->
-                                <g filter="url(#cordGlow)">
-                                    <path d="M108 68 Q 145 92, 182 70" stroke="url(#brass3D)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                    <path d="M88 112 Q 116 132, 145 122 Q 174 132, 202 110" stroke="url(#brass3D)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                                    <path d="M68 158 Q 106 184, 145 170 Q 184 184, 222 156" stroke="url(#brass3D)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-                                    <path d="M50 212 Q 98 242, 145 224 Q 192 242, 240 210" stroke="url(#brass3D)" stroke-width="3" fill="none" stroke-linecap="round"/>
-                                    <path d="M36 264 Q 90 296, 145 276 Q 200 296, 254 262" stroke="url(#brass3D)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-                                </g>
-
-                                <g class="tree-garland-light d1"><rect x="122" y="75" width="4" height="3" fill="#b45309"/><ellipse cx="124" cy="81" rx="3.2" ry="4.5" fill="url(#bulbR)"/></g>
-                                <g class="tree-garland-light d2"><rect x="143" y="79" width="4" height="3" fill="#b45309"/><ellipse cx="145" cy="85" rx="3.2" ry="4.5" fill="url(#bulbY)"/></g>
-                                <g class="tree-garland-light d3"><rect x="164" y="75" width="4" height="3" fill="#b45309"/><ellipse cx="166" cy="81" rx="3.2" ry="4.5" fill="url(#bulbB)"/></g>
-
-                                <g class="tree-garland-light d2"><rect x="100" y="118" width="4" height="3" fill="#b45309"/><ellipse cx="102" cy="124" rx="3.4" ry="4.8" fill="url(#bulbG)"/></g>
-                                <g class="tree-garland-light d4"><rect x="124" y="124" width="4" height="3" fill="#b45309"/><ellipse cx="126" cy="130" rx="3.4" ry="4.8" fill="url(#bulbP)"/></g>
-                                <g class="tree-garland-light d1"><rect x="162" y="124" width="4" height="3" fill="#b45309"/><ellipse cx="164" cy="130" rx="3.4" ry="4.8" fill="url(#bulbR)"/></g>
-                                <g class="tree-garland-light d3"><rect x="186" y="117" width="4" height="3" fill="#b45309"/><ellipse cx="188" cy="123" rx="3.4" ry="4.8" fill="url(#bulbY)"/></g>
-
-                                <g class="tree-garland-light d3"><rect x="83" y="166" width="4" height="3" fill="#b45309"/><ellipse cx="85" cy="173" rx="3.6" ry="5" fill="url(#bulbY)"/></g>
-                                <g class="tree-garland-light d1"><rect x="112" y="174" width="4" height="3" fill="#b45309"/><ellipse cx="114" cy="181" rx="3.6" ry="5" fill="url(#bulbB)"/></g>
-                                <g class="tree-garland-light d2"><rect x="143" y="170" width="4" height="3" fill="#b45309"/><ellipse cx="145" cy="177" rx="3.6" ry="5" fill="url(#bulbR)"/></g>
-                                <g class="tree-garland-light d4"><rect x="174" y="174" width="4" height="3" fill="#b45309"/><ellipse cx="176" cy="181" rx="3.6" ry="5" fill="url(#bulbG)"/></g>
-                                <g class="tree-garland-light d1"><rect x="203" y="165" width="4" height="3" fill="#b45309"/><ellipse cx="205" cy="172" rx="3.6" ry="5" fill="url(#bulbP)"/></g>
-
-                                <g class="tree-garland-light d4"><rect x="68" y="221" width="4.2" height="3" fill="#b45309"/><ellipse cx="70" cy="228" rx="3.8" ry="5.2" fill="url(#bulbR)"/></g>
-                                <g class="tree-garland-light d2"><rect x="102" y="230" width="4.2" height="3" fill="#b45309"/><ellipse cx="104" cy="237" rx="3.8" ry="5.2" fill="url(#bulbY)"/></g>
-                                <g class="tree-garland-light d3"><rect x="143" y="224" width="4.2" height="3" fill="#b45309"/><ellipse cx="145" cy="231" rx="3.8" ry="5.2" fill="url(#bulbG)"/></g>
-                                <g class="tree-garland-light d1"><rect x="184" y="230" width="4.2" height="3" fill="#b45309"/><ellipse cx="186" cy="237" rx="3.8" ry="5.2" fill="url(#bulbB)"/></g>
-                                <g class="tree-garland-light d2"><rect x="218" y="220" width="4.2" height="3" fill="#b45309"/><ellipse cx="220" cy="227" rx="3.8" ry="5.2" fill="url(#bulbR)"/></g>
-
-                                <g class="tree-garland-light d1"><rect x="56" y="273" width="4.5" height="3" fill="#b45309"/><ellipse cx="58" cy="280" rx="4" ry="5.5" fill="url(#bulbB)"/></g>
-                                <g class="tree-garland-light d3"><rect x="95" y="283" width="4.5" height="3" fill="#b45309"/><ellipse cx="97" cy="290" rx="4" ry="5.5" fill="url(#bulbR)"/></g>
-                                <g class="tree-garland-light d4"><rect x="143" y="276" width="4.5" height="3" fill="#b45309"/><ellipse cx="145" cy="283" rx="4" ry="5.5" fill="url(#bulbY)"/></g>
-                                <g class="tree-garland-light d2"><rect x="191" y="283" width="4.5" height="3" fill="#b45309"/><ellipse cx="193" cy="290" rx="4" ry="5.5" fill="url(#bulbP)"/></g>
-                                <g class="tree-garland-light d3"><rect x="230" y="272" width="4.5" height="3" fill="#b45309"/><ellipse cx="232" cy="279" rx="4" ry="5.5" fill="url(#bulbG)"/></g>
-
-                                <!-- ГРАНЕНАЯ 3D ЗВЕЗДА НА ВЕРХУШКЕ -->
-                                <g filter="url(#starGlow3D)">
-                                    <polygon points="145,22 145,-6 137,12" fill="url(#starFacetBright)"/>
-                                    <polygon points="145,22 145,-6 153,12" fill="url(#starFacetDark)"/>
-                                    <polygon points="145,22 153,12 172,13" fill="url(#starFacetBright)"/>
-                                    <polygon points="145,22 172,13 157,25" fill="url(#starFacetDark)"/>
-                                    <polygon points="145,22 157,25 163,43" fill="url(#starFacetMid)"/>
-                                    <polygon points="145,22 163,43 145,32" fill="url(#starFacetDark)"/>
-                                    <polygon points="145,22 145,32 127,43" fill="url(#starFacetMid)"/>
-                                    <polygon points="145,22 127,43 133,25" fill="url(#starFacetBright)"/>
-                                    <polygon points="145,22 133,25 118,13" fill="url(#starFacetMid)"/>
-                                    <polygon points="145,22 118,13 137,12" fill="url(#starFacetBright)"/>
-                                    <path d="M145,-6 L145,32 M118,13 L157,25 M172,13 L133,25 M127,43 L153,12 M163,43 L137,12" stroke="rgba(255,255,255,0.55)" stroke-width="0.7" fill="none"/>
-                                    <circle cx="145" cy="22" r="4.5" fill="url(#bulbR)" stroke="#fef08a" stroke-width="1"/>
-                                    <circle cx="143.5" cy="20.5" r="1.3" fill="#ffffff"/>
-                                </g>
-                            </svg>
-
+                            <img src="images/tree.png" alt="Christmas Tree" class="my-tree-img">
                             <div id="treeOrnamentsLayer"></div>
                         </div>
                     </div>
 
                     <!-- Форма отправки глобуса с письмом другу -->
-                    <div style="background: rgba(4, 10, 22, 0.45); padding: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);">
-                        <h3 style="font-size: 16px; color: var(--gold); margin-bottom: 12px;">
+                    <div style="background: rgba(8, 18, 36, 0.54); padding: 18px; border-radius: 18px; border: 1px solid rgba(220, 238, 255, 0.16);">
+                        <h3 style="font-size: 16px; color: var(--gold-bright); margin-bottom: 12px;">
                             <i class="fa-solid fa-paper-plane"></i> Trimite un Glob cu Scrisoare
                         </h3>
 
@@ -1719,7 +1288,7 @@
                         <button id="sendGlobeBtn" class="btn-festive" style="padding: 13px; font-size: 13.5px;" onclick="sendGlobeLetter()">
                             <i class="fa-solid fa-gift"></i> Agață Globul în Brad!
                         </button>
-                        <div id="letterSentToast" style="display:none; color:#4ade80; font-size:12.5px; font-weight:600; margin-top:10px; text-align:center;">
+                        <div id="letterSentToast" style="display:none; color:#6ee7b7; font-size:12.5px; font-weight:600; margin-top:10px; text-align:center;">
                             <i class="fa-solid fa-check-circle"></i> Globul cu scrisoare a fost salvat în Cloud!
                         </div>
                     </div>
@@ -1727,7 +1296,7 @@
             </div>
         </div>
 
-        <!-- Правая колонка: 3D Подарок и Подопечный -->
+        <!-- Правая колонка: Подарок и Подопечный -->
         <div class="col-right">
             <div class="glass-card gift-stage" id="targetCardContainer">
                 <div class="section-header" style="width:100%; justify-content:center; gap:10px;">
@@ -1737,41 +1306,12 @@
                         <span id="targetUnreadCount">1 nou</span>
                     </span>
                 </div>
-                <p id="giftInstruction" style="color:#cbd5e1; font-size:14px;">
+                <p id="giftInstruction" style="color: var(--text-muted); font-size:14px;">
                     Apasă pe cutia de cadou fermecată pentru a descoperi persoana extrasă!
                 </p>
 
                 <div class="svg-gift-container" id="svgGiftBox" onclick="revealTarget()">
-                    <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="boxRed" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#ff4d5a"/><stop offset="50%" stop-color="#e63946"/><stop offset="100%" stop-color="#800f18"/>
-                            </linearGradient>
-                            <linearGradient id="lidRed" x1="0" y1="0" x2="1" y2="0">
-                                <stop offset="0%" stop-color="#ff6b76"/><stop offset="100%" stop-color="#b81d2a"/>
-                            </linearGradient>
-                            <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#ffb703"/><stop offset="100%" stop-color="#b45309"/>
-                            </linearGradient>
-                        </defs>
-
-                        <ellipse cx="120" cy="232" rx="80" ry="14" fill="rgba(0,0,0,0.55)"/>
-                        <rect x="42" y="95" width="156" height="132" rx="12" fill="url(#boxRed)" stroke="#690b12" stroke-width="2"/>
-                        <rect x="52" y="104" width="12" height="114" rx="6" fill="rgba(255,255,255,0.22)"/>
-                        <rect x="104" y="95" width="32" height="132" fill="url(#goldRibbon)"/>
-                        <rect x="42" y="148" width="156" height="28" fill="url(#goldRibbon)"/>
-
-                        <g class="gift-lid-group">
-                            <path d="M120 68 C 72 16, 42 55, 85 75 Z" fill="url(#goldRibbon)" stroke="#92400e" stroke-width="2"/>
-                            <path d="M120 68 C 168 16, 198 55, 155 75 Z" fill="url(#goldRibbon)" stroke="#92400e" stroke-width="2"/>
-                            <path d="M105 68 Q 85 38, 72 56" stroke="#fffbeb" stroke-width="3" fill="none" stroke-linecap="round"/>
-                            <path d="M135 68 Q 155 38, 168 56" stroke="#fffbeb" stroke-width="3" fill="none" stroke-linecap="round"/>
-                            <circle cx="120" cy="66" r="14" fill="url(#goldRibbon)" stroke="#92400e" stroke-width="2"/>
-
-                            <rect x="32" y="68" width="176" height="34" rx="9" fill="url(#lidRed)" stroke="#690b12" stroke-width="2"/>
-                            <rect x="102" y="68" width="36" height="34" fill="url(#goldRibbon)"/>
-                        </g>
-                    </svg>
+                    <img src="images/gift.png" alt="Magic Gift Box" class="gift-box-img">
                 </div>
 
                 <!-- Карточка подопечного -->
@@ -1838,10 +1378,10 @@
             <div class="lock-icon-3d" id="modalLockIcon">
                 <i class="fa-solid fa-lock"></i>
             </div>
-            <h3 id="modalLetterTitle" style="font-family:'Pacifico',cursive; font-size:26px; color:var(--gold); font-weight:400; margin-bottom:8px;">
+            <h3 id="modalLetterTitle" style="font-family:'Pacifico',cursive; font-size:26px; color:var(--gold-bright); font-weight:400; margin-bottom:8px;">
                 Glob Secret 🎄
             </h3>
-            <p id="modalLetterSub" style="font-size:13.5px; color:#cbd5e1; line-height:1.5;"></p>
+            <p id="modalLetterSub" style="font-size:13.5px; color:var(--text-muted); line-height:1.5;"></p>
 
             <div class="ny-countdown-box" id="modalNYTimerBox">
                 ⏳ Se deschide peste: <span id="nyTimerText">00z 00h 00m</span>
@@ -1921,19 +1461,32 @@
         let isTargetRevealed = false;
 
         const treeSlots = [
-            { top: "21%", left: "42%" },
-            { top: "33%", left: "31%" },
-            { top: "34%", left: "54%" },
-            { top: "46%", left: "24%" },
-            { top: "48%", left: "43%" },
-            { top: "46%", left: "61%" },
-            { top: "60%", left: "18%" },
-            { top: "62%", left: "35%" },
-            { top: "62%", left: "52%" },
-            { top: "60%", left: "69%" },
-            { top: "73%", left: "26%" },
-            { top: "73%", left: "60%" }
+            { top: "24%", left: "43%" },
+            { top: "36%", left: "31%" },
+            { top: "37%", left: "55%" },
+            { top: "49%", left: "23%" },
+            { top: "50%", left: "43%" },
+            { top: "49%", left: "62%" },
+            { top: "62%", left: "17%" },
+            { top: "63%", left: "35%" },
+            { top: "63%", left: "53%" },
+            { top: "62%", left: "69%" },
+            { top: "74%", left: "26%" },
+            { top: "74%", left: "60%" }
         ];
+
+        function shakeSnowglobe() {
+            const el = document.getElementById('snowglobeWrap');
+            if (!el || el.classList.contains('shaking')) return;
+            el.classList.add('shaking');
+            confetti({
+                particleCount: 28,
+                spread: 55,
+                origin: { y: 0.35 },
+                colors: ['#ffffff', '#dbeafe', '#fff4c8']
+            });
+            setTimeout(() => el.classList.remove('shaking'), 620);
+        }
 
         function setSyncIndicator(state) {
             const dot = document.getElementById('syncDot');
@@ -2041,7 +1594,7 @@
             if (dots[0]) dots[0].classList.add('selected');
         }
 
-        // ====== ОТКРЫТИЕ ФОТО НА ВЕСЬ ЭКРАН (LIGHTBOX) ======
+        // ====== LIGHTBOX ======
         function openPhotoLightbox(imgSrc, titleText) {
             if (!imgSrc) return;
             const modal = document.getElementById('photoLightbox');
@@ -2127,7 +1680,7 @@
             document.getElementById('logoutBtn').style.display = 'none';
         }
 
-        // ====== 3. СОХРАНЕНИЕ ДАННЫХ О СЕБЕ В FIREBASE ======
+        // ====== 3. СОХРАНЕНИЕ ДАННЫХ О СЕБЕ ======
         async function saveBio() {
             if (!currentUserKey) return;
             db[currentUserKey].bio = {
@@ -2143,7 +1696,7 @@
             setTimeout(() => { toast.style.display = 'none'; }, 2500);
         }
 
-        // ====== 4. ВИШЛИСТ И УМНОЕ СЖАТИЕ ФОТО ======
+        // ====== 4. ВИШЛИСТ ======
         function previewSelectedPhoto(input) {
             const file = input.files[0];
             if (!file) return;
@@ -2242,7 +1795,7 @@
             });
         }
 
-        // ====== 5. ПЕРСОНАЛЬНАЯ ЕЛКА И ЛИМИТ: 1 ШАР НА ЧУЖУЮ ЕЛКУ ======
+        // ====== 5. ПЕРСОНАЛЬНАЯ ЕЛКА ======
         function populateRecipientSelect() {
             const sel = document.getElementById('letterRecipient');
             const sendBtn = document.getElementById('sendGlobeBtn');
@@ -2417,7 +1970,7 @@
             if (el) el.innerText = `${d}z ${h}h ${m}m ${s}s`;
         }
 
-        // ====== 6. РАСПАКОВКА ПОДАРКА С КЛИКАБЕЛЬНЫМИ ФОТО ======
+        // ====== 6. РАСПАКОВКА ПОДАРКА ======
         function updateRevealedTargetInfo() {
             if (!currentUserKey) return;
             const targetKey = db[currentUserKey].target;
@@ -2470,7 +2023,7 @@
                 particleCount: 150,
                 spread: 85,
                 origin: { y: 0.6 },
-                colors: ['#e63946', '#ffb703', '#ffffff', '#2a9d8f']
+                colors: ['#c82333', '#f4d37e', '#ffffff', '#1e6b4b']
             });
 
             await syncFromCloud(true);
@@ -2504,65 +2057,147 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // ====== 8. СНЕГОПАД НА ФОНЕ ======
+        // ====== 8. БЫСТРЫЙ СНЕГОПАД (SPRITE CACHE) ======
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
         let flakes = [];
+        let stars = [];
+        let shootingStar = null;
+
+        // Один раз рисуем резную снежинку в память для максимальной скорости
+        const flakeSprite = document.createElement('canvas');
+        flakeSprite.width = 24;
+        flakeSprite.height = 24;
+        const sCtx = flakeSprite.getContext('2d');
+        sCtx.translate(12, 12);
+        sCtx.strokeStyle = 'rgba(235, 246, 255, 0.9)';
+        sCtx.lineWidth = 1.3;
+        sCtx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+            sCtx.rotate(Math.PI / 3);
+            sCtx.beginPath();
+            sCtx.moveTo(0, 0);
+            sCtx.lineTo(0, -9.5);
+            sCtx.moveTo(0, -5);
+            sCtx.lineTo(-2.6, -7.2);
+            sCtx.moveTo(0, -5);
+            sCtx.lineTo(2.6, -7.2);
+            sCtx.stroke();
+        }
+
+        function initFlakes() {
+            flakes = [];
+            const isMobile = window.innerWidth < 600;
+            const flakeCount = isMobile ? 65 : 120;
+            for (let i = 0; i < flakeCount; i++) {
+                const isCrystal = i < Math.floor(flakeCount * 0.35);
+                flakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: isCrystal ? (Math.random() * 9 + 9) : (Math.random() * 2.4 + 0.9),
+                    speedY: isCrystal ? (Math.random() * 0.8 + 0.35) : (Math.random() * 1.15 + 0.45),
+                    speedX: Math.random() * 0.45 - 0.22,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: Math.random() * 0.02 + 0.008,
+                    swayAmp: Math.random() * 0.4 + 0.15,
+                    alpha: isCrystal ? (Math.random() * 0.45 + 0.4) : (Math.random() * 0.55 + 0.32),
+                    isCrystal: isCrystal
+                });
+            }
+        }
 
         function resizeSnow() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+            stars = [];
+            const starCount = window.innerWidth < 600 ? 30 : 65;
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height * 0.58),
+                    r: Math.random() * 1.3 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    delta: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+                });
+            }
+            if (flakes.length === 0) initFlakes();
         }
         window.addEventListener('resize', resizeSnow);
         resizeSnow();
 
-        const flakeCount = window.innerWidth < 600 ? 55 : 95;
-        for (let i = 0; i < flakeCount; i++) {
-            flakes.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 2.5 + 0.8,
-                speedY: Math.random() * 1.1 + 0.4,
-                speedX: Math.random() * 0.6 - 0.3
-            });
-        }
-
         function drawSnow() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-            ctx.beginPath();
-            flakes.forEach(f => {
-                ctx.moveTo(f.x, f.y);
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+
+            // Звёзды
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.alpha += s.delta;
+                if (s.alpha > 0.92 || s.alpha < 0.15) s.delta *= -1;
+                ctx.fillStyle = `rgba(255, 248, 220, ${s.alpha})`;
+                ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6);
+            }
+
+            // Падающая звезда
+            if (!shootingStar && Math.random() < 0.004) {
+                shootingStar = {
+                    x: Math.random() * canvas.width * 0.7,
+                    y: Math.random() * canvas.height * 0.25 + 40,
+                    vx: 7 + Math.random() * 4,
+                    vy: 2.5 + Math.random() * 2,
+                    life: 1
+                };
+            }
+            if (shootingStar) {
+                ctx.strokeStyle = `rgba(255, 248, 220, ${shootingStar.life})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(shootingStar.x, shootingStar.y);
+                ctx.lineTo(shootingStar.x - shootingStar.vx * 6, shootingStar.y - shootingStar.vy * 6);
+                ctx.stroke();
+                shootingStar.x += shootingStar.vx;
+                shootingStar.y += shootingStar.vy;
+                shootingStar.life -= 0.025;
+                if (shootingStar.life <= 0) shootingStar = null;
+            }
+
+            // Снежинки
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                f.swayPhase += f.swaySpeed;
+                const drift = Math.sin(f.swayPhase) * f.swayAmp;
+
+                if (f.isCrystal) {
+                    ctx.globalAlpha = f.alpha;
+                    ctx.drawImage(flakeSprite, f.x, f.y, f.size, f.size);
+                    ctx.globalAlpha = 1;
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
                 f.y += f.speedY;
-                f.x += f.speedX;
-                if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
-                if (f.x > canvas.width) f.x = 0;
-                if (f.x < 0) f.x = canvas.width;
-            });
-            ctx.fill();
+                f.x += f.speedX + drift;
+                if (f.y > canvas.height + 16) { f.y = -16; f.x = Math.random() * canvas.width; }
+                if (f.x > canvas.width + 16) f.x = -16;
+                if (f.x < -16) f.x = canvas.width + 16;
+            }
+
             requestAnimationFrame(drawSnow);
         }
         drawSnow();
 
-        // ====== 9. ИНТЕРАКТИВНАЯ ГИРЛЯНДА И МЕТЕЛЬ ======
+        // ====== 9. РЕЖИМЫ ГИРЛЯНДЫ И МЕТЕЛЬ ======
         let garlandMode = 0; // 0: Normal, 1: Party, 2: Stinse
         let isBlizzard = false;
 
-        document.querySelectorAll('.garland-svg .bulb').forEach(bulb => {
-            bulb.addEventListener('click', () => {
-                bulb.classList.toggle('off');
-            });
-        });
-
         function cycleGarlandMode() {
             garlandMode = (garlandMode + 1) % 3;
-            const wrap = document.querySelector('.garland-wrap');
-            const bulbs = document.querySelectorAll('.garland-svg .bulb');
+            const wrap = document.getElementById('garlandWrap');
             const label = document.getElementById('garlandModeText');
 
-            wrap.classList.remove('party-mode');
-            bulbs.forEach(b => b.classList.remove('off'));
+            wrap.classList.remove('party-mode', 'off-mode');
 
             if (garlandMode === 0) {
                 label.innerText = "Lumini: Normal";
@@ -2570,7 +2205,7 @@
                 wrap.classList.add('party-mode');
                 label.innerText = "Lumini: Party ✨";
             } else {
-                bulbs.forEach(b => b.classList.add('off'));
+                wrap.classList.add('off-mode');
                 label.innerText = "Lumini: Stinse";
             }
         }
@@ -2582,18 +2217,18 @@
                 label.innerText = "Viscol ❄️";
                 flakes.forEach(f => {
                     f.speedY *= 2.4;
-                    f.speedX = (Math.random() * 2.5) + 1.2;
+                    f.speedX = (Math.random() * 2.6) + 1.4;
                 });
             } else {
                 label.innerText = "Ninsoare";
                 flakes.forEach(f => {
                     f.speedY /= 2.4;
-                    f.speedX = Math.random() * 0.6 - 0.3;
+                    f.speedX = Math.random() * 0.45 - 0.22;
                 });
             }
         }
 
-        // ====== 10. АНОНИМНЫЙ ЧАТ, УДАЛЕНИЕ СООБЩЕНИЙ И СЧЁТЧИК НЕПРОЧИТАННЫХ ======
+        // ====== 10. АНОНИМНЫЙ ЧАТ И СЧЁТЧИК НЕПРОЧИТАННЫХ ======
         function getUserReadRecord(userKey) {
             if (!chatReadState[userKey]) {
                 chatReadState[userKey] = { mySantaIncomingSeen: 0, targetIncomingSeen: 0 };
@@ -2609,12 +2244,10 @@
             if (!currentUserKey) return { mySantaUnread: 0, targetUnread: 0 };
             const record = getUserReadRecord(currentUserKey);
 
-            // Входящие от моего Тайного Санты (senderRole === 'santa')
             const myChat = db[currentUserKey].santaChat_v2 || [];
             const mySantaIncoming = myChat.filter(m => m.senderRole === 'santa').length;
             const mySantaUnread = Math.max(0, mySantaIncoming - record.mySantaIncomingSeen);
 
-            // Входящие от моего подопечного (senderRole === 'recipient')
             const targetKey = db[currentUserKey].target;
             const targetChat = (targetKey && db[targetKey]) ? (db[targetKey].santaChat_v2 || []) : [];
             const targetIncoming = targetChat.filter(m => m.senderRole === 'recipient').length;
@@ -2628,7 +2261,6 @@
             const { mySantaUnread, targetUnread } = getUnreadCounts();
             const totalUnread = mySantaUnread + targetUnread;
 
-            // 1. Бейдж на чате от моего Санты (слева)
             const myBadge = document.getElementById('mySantaUnreadBadge');
             const myCountEl = document.getElementById('mySantaUnreadCount');
             const myMarkBtn = document.getElementById('mySantaMarkReadBtn');
@@ -2641,7 +2273,6 @@
                 myMarkBtn.style.display = 'none';
             }
 
-            // 2. Бейдж на карточке подопечного (справа)
             const tBadge = document.getElementById('targetUnreadBadge');
             const tCountEl = document.getElementById('targetUnreadCount');
             const tMarkBtn = document.getElementById('targetMarkReadBtn');
@@ -2654,7 +2285,6 @@
                 if (tMarkBtn) tMarkBtn.style.display = 'none';
             }
 
-            // 3. Общий индикатор в верхней панели
             const hudBtn = document.getElementById('hudUnreadBtn');
             const hudTxt = document.getElementById('hudUnreadText');
             if (totalUnread > 0) {
@@ -2713,7 +2343,7 @@
             if (!container) return;
 
             if (!messages || messages.length === 0) {
-                container.innerHTML = `<p style="color:#64748b; font-size:12.5px; text-align:center; padding:12px 0;">Încă nu sunt mesaje aici...</p>`;
+                container.innerHTML = `<p style="color:#8da4c2; font-size:12.5px; text-align:center; padding:12px 0;">Încă nu sunt mesaje aici...</p>`;
                 return;
             }
 
@@ -2829,7 +2459,6 @@
                 time: timeStr
             });
 
-            // Считаем открытый чат прочитанным при отправке ответа
             markChatAsRead(isToTarget ? 'target' : 'mySanta');
 
             renderAllChats();
