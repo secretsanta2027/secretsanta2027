@@ -295,7 +295,7 @@
             100% { filter: brightness(1.22) saturate(1.35) hue-rotate(0deg); }
         }
 
-        /* ====== ВЕРХНИЙ HUD (БЕЗ ТЯЖЁЛОГО BLUR ДЛЯ ПЛАВНОГО СКРОЛЛА) ====== */
+        /* ====== ВЕРХНИЙ HUD ====== */
         .top-hud-bar {
             position: fixed;
             top: 22px; left: 0;
@@ -320,7 +320,8 @@
 
         .logout-btn,
         .sync-badge,
-        .atmosphere-btn {
+        .atmosphere-btn,
+        .album-nav-btn {
             background: rgba(10, 21, 42, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.24);
             color: #eef4ff;
@@ -343,6 +344,23 @@
             border-color: rgba(244, 211, 126, 0.45);
         }
         .logout-btn:hover { background: rgba(185, 28, 28, 0.95); transform: translateY(-1px); }
+
+        /* Кнопка фотоальбома видна только после авторизации */
+        .album-nav-btn {
+            display: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, rgba(180, 118, 28, 0.38), rgba(16, 36, 72, 0.92));
+            border-color: rgba(244, 211, 126, 0.65);
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+        .album-nav-btn:hover,
+        .album-nav-btn.active-tab {
+            background: linear-gradient(135deg, #d97706, #92400e);
+            border-color: var(--gold-bright);
+            color: #fff;
+            transform: translateY(-1px);
+        }
 
         .atmosphere-btn { cursor: pointer; }
         .atmosphere-btn i { color: var(--gold); }
@@ -464,7 +482,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ====== СКАЗОЧНАЯ КАРТОЧКА (ОПТИМИЗИРОВАНА ПОД ПЛАВНЫЙ СКРОЛЛ) ====== */
+        /* ====== СКАЗОЧНАЯ КАРТОЧКА ====== */
         .glass-card {
             position: relative;
             background: linear-gradient(155deg, rgba(18, 36, 68, 0.86) 0%, rgba(9, 19, 38, 0.91) 100%);
@@ -667,6 +685,36 @@
         .col-left { flex: 1.25; width: 100%; display: flex; flex-direction: column; gap: 24px; }
         .col-right { flex: 0.95; width: 100%; display: flex; flex-direction: column; gap: 24px; }
 
+        /* ====== ЭКРАН 3: ОТДЕЛЬНЫЙ ФОТОАЛЬБОМ (ТОЛЬКО ПОСЛЕ ВХОДА) ====== */
+        #screen-album {
+            flex-direction: column;
+            align-items: center;
+            max-width: 1120px;
+        }
+        .album-page-card {
+            width: 100%;
+        }
+        .album-back-btn,
+        .album-stack-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(244, 211, 126, 0.45);
+            color: var(--gold-bright);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+        .album-back-btn:hover,
+        .album-stack-btn:hover {
+            background: rgba(244, 211, 126, 0.22);
+        }
+
         .section-header {
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 10px;
@@ -783,6 +831,139 @@
             border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer; font-size: 12px;
             display: flex; align-items: center; justify-content: center; z-index: 4;
         }
+
+        /* ====== СТИЛЬНЫЙ ФОТОАЛЬБОМ: СТОПКА -> РАСКЛАДКА ====== */
+        .album-upload-box {
+            background: rgba(8, 18, 36, 0.62);
+            border: 1px solid rgba(244, 211, 126, 0.24);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .album-stack-hint {
+            text-align: center;
+            font-size: 13px;
+            color: var(--gold-bright);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: none;
+            animation: loaderPulse 2s ease-in-out infinite alternate;
+        }
+
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px;
+            padding: 10px 4px 16px;
+        }
+
+        /* Состояние СТОПКИ (кучки) */
+        .album-grid.is-stacked {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 350px;
+            cursor: pointer;
+            padding: 20px 0 30px;
+        }
+        .album-grid.is-stacked .polaroid-card {
+            position: absolute;
+            width: 245px;
+            margin: 0;
+            transform: translate(var(--sx, 0px), var(--sy, 0px)) rotate(var(--sr, 0deg));
+            transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .album-grid.is-stacked:hover .polaroid-card {
+            transform: translate(calc(var(--sx, 0px) * 1.45), calc(var(--sy, 0px) * 1.45 - 6px)) rotate(calc(var(--sr, 0deg) * 1.3));
+        }
+        .album-grid.is-stacked .polaroid-del-btn {
+            display: none;
+        }
+
+        .polaroid-card {
+            position: relative;
+            background: linear-gradient(165deg, #fffdf8 0%, #f3ead8 100%);
+            border-radius: 12px;
+            padding: 11px 11px 14px;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(244, 211, 126, 0.55);
+            color: #1e293b;
+            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.28s ease;
+            cursor: zoom-in;
+        }
+        .album-grid:not(.is-stacked) .polaroid-card {
+            animation: spreadReveal 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+        }
+        .album-grid:not(.is-stacked) .polaroid-card:nth-child(odd) { transform: rotate(-1.1deg); }
+        .album-grid:not(.is-stacked) .polaroid-card:nth-child(even) { transform: rotate(1deg); }
+        .album-grid:not(.is-stacked) .polaroid-card:hover {
+            transform: rotate(0deg) scale(1.04) translateY(-4px);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--gold);
+            z-index: 5;
+        }
+        @keyframes spreadReveal {
+            from { opacity: 0; transform: scale(0.78) translateY(14px); }
+            to   { opacity: 1; }
+        }
+
+        .polaroid-photo-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #0f172a;
+            margin-bottom: 10px;
+        }
+        .polaroid-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+        .album-grid:not(.is-stacked) .polaroid-card:hover .polaroid-photo-wrap img {
+            transform: scale(1.05);
+        }
+        .polaroid-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            padding-top: 2px;
+        }
+        .polaroid-author {
+            color: #991b1b;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .polaroid-del-btn {
+            position: absolute;
+            top: 17px;
+            right: 17px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(185, 28, 28, 0.92);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            transition: transform 0.2s;
+        }
+        .polaroid-del-btn:hover { transform: scale(1.12); }
 
         /* ====== АНОНИМНЫЙ ЧАТ ====== */
         .chat-box-container {
@@ -1129,12 +1310,12 @@
 
         @media (max-width: 600px) {
             .top-hud-bar { top: 14px; padding: 0 10px; align-items: flex-start; gap: 6px; }
-            .hud-left-group { gap: 6px; max-width: 64%; }
+            .hud-left-group { gap: 6px; max-width: 66%; }
             .corner-timer { padding: 5px 10px; gap: 6px; }
             .timer-caption { font-size: 7.5px; padding-right: 6px; }
             .t-val { font-size: 12px; }
             .t-lbl { font-size: 6.5px; }
-            .logout-btn, .sync-badge, .atmosphere-btn, .hud-unread-alert { padding: 5px 9px; font-size: 10px; gap: 5px; }
+            .logout-btn, .sync-badge, .atmosphere-btn, .hud-unread-alert, .album-nav-btn { padding: 5px 9px; font-size: 10px; gap: 5px; }
 
             .garland-wrap { width: 100%; }
             .garland-img { max-height: 76px; object-fit: cover; object-position: top center; }
@@ -1155,10 +1336,15 @@
             .svg-gift-container { width: 220px; height: 220px; }
 
             .bio-grid { grid-template-columns: 1fr; }
-            .wish-add-bar { flex-direction: column; }
+            .wish-add-bar, .album-upload-box { flex-direction: column; }
             .wish-text-in, .photo-upload-label, .btn-add-wish, .btn-save-bio { width: 100%; }
             .wishlist-items-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
             .wish-img-wrap { height: 115px; }
+
+            .album-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .album-grid.is-stacked { min-height: 290px; }
+            .album-grid.is-stacked .polaroid-card { width: 205px; }
+            .polaroid-card { padding: 8px 8px 11px; }
         }
     </style>
 </head>
@@ -1203,6 +1389,9 @@
         <div class="hud-left-group">
             <button class="logout-btn" id="logoutBtn" onclick="logout()">
                 <i class="fa-solid fa-right-from-bracket"></i> Ieșire
+            </button>
+            <button class="album-nav-btn" id="navAlbumBtn" onclick="toggleAlbumScreen()" title="Deschide Albumul Foto">
+                <i class="fa-solid fa-images"></i> <span id="navAlbumText">Album Foto</span>
             </button>
             <div class="sync-badge" title="Sincronizare Firebase în timp real">
                 <span class="sync-dot" id="syncDot"></span>
@@ -1421,7 +1610,7 @@
             </div>
         </div>
 
-        <!-- Правая колонка: Подарок и Подопечный -->
+        <!-- Правая колонка: Подарок -->
         <div class="col-right">
             <div class="glass-card gift-stage" id="targetCardContainer">
                 <div class="section-header" style="width:100%; justify-content:center; gap:10px;">
@@ -1490,10 +1679,49 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
 
+    </section>
+
+    <!-- ================= ЭКРАН 3: ОТДЕЛЬНЫЙ ФОТОАЛЬБОМ (ТОЛЬКО ПОСЛЕ ВХОДА) ================= -->
+    <section id="screen-album" class="screen">
+        <div class="glass-card album-page-card">
+            <div class="section-header">
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <button class="album-back-btn" onclick="closeAlbumScreen()">
+                        <i class="fa-solid fa-arrow-left"></i> Înapoi la Profil
+                    </button>
+                    <h2>Albumul Nostru 2027 📸</h2>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button class="album-stack-btn" id="albumStackBtn" style="display:none;" onclick="setAlbumSpread(false)">
+                        <i class="fa-solid fa-layer-group"></i> Strânge în teanc
+                    </button>
+                    <span class="section-pill-tag">
+                        <i class="fa-solid fa-images"></i> <span id="albumCountText">0 poze</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Только загрузка фото (без описания, имя автора ставится автоматически) -->
+            <div class="album-upload-box">
+                <label class="photo-upload-label" for="albumPhotoInput" style="flex:1;">
+                    <i class="fa-solid fa-camera-retro"></i> <span id="albumPhotoLabelText">Alege Fotografia</span>
+                </label>
+                <input type="file" id="albumPhotoInput" accept="image/*" style="display:none" onchange="previewAlbumPhoto(this)">
+
+                <button class="btn-add-wish" id="albumUploadBtn" onclick="addAlbumPhoto()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Adaugă în Album
+                </button>
+            </div>
+
+            <div class="album-stack-hint" id="albumStackHint">
+                <i class="fa-solid fa-hand-pointer"></i> Apasă pe teancul de poze pentru a le desfășura ✨
+            </div>
+
+            <div class="album-grid is-stacked" id="sharedAlbumGrid"></div>
+        </div>
     </section>
 
     <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ПИСЬМА В ШАРЕ -->
@@ -1527,7 +1755,9 @@
         // ====== 1. ПОДКЛЮЧЕНИЕ FIREBASE REALTIME DATABASE ======
         const FIREBASE_BASE_URL = "https://secretsanta-16a4a-default-rtdb.europe-west1.firebasedatabase.app";
         const DB_NODE = "users_v2";
+        const ALBUM_NODE = "album_v1";
         const STORAGE_KEY = "secretSanta2027_DB_v7_clean";
+        const ALBUM_STORAGE_KEY = "secretSanta2027_Album_v1";
         const CHAT_READ_KEY = "secretSanta2027_ChatReadState_v2";
 
         const defaultUsers = {
@@ -1579,12 +1809,17 @@
         };
 
         let db = normalizeDB(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+        let sharedAlbum = JSON.parse(localStorage.getItem(ALBUM_STORAGE_KEY)) || [];
         let chatReadState = JSON.parse(localStorage.getItem(CHAT_READ_KEY)) || {};
         let currentUserKey = null;
+        let isAlbumOpen = false;
+        let isAlbumSpread = false;
         let pendingPhotoBase64 = "";
+        let pendingAlbumPhotoBase64 = "";
         let selectedOrbColor = "orb-red";
         let isTargetRevealed = false;
         let lastRenderedLettersHash = "";
+        let lastRenderedAlbumHash = "";
 
         const treeSlots = [
             { top: "22%", left: "50%" },
@@ -1661,9 +1896,13 @@
         async function syncFromCloud(quiet = false) {
             if (!quiet) setSyncIndicator('syncing');
             try {
-                const res = await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}.json`);
-                if (!res.ok) throw new Error("Firebase response error");
-                const remoteData = await res.json();
+                const [usersRes, albumRes] = await Promise.all([
+                    fetch(`${FIREBASE_BASE_URL}/${DB_NODE}.json`),
+                    fetch(`${FIREBASE_BASE_URL}/${ALBUM_NODE}.json`)
+                ]);
+
+                if (!usersRes.ok) throw new Error("Firebase response error");
+                const remoteData = await usersRes.json();
 
                 if (!remoteData) {
                     await fetch(`${FIREBASE_BASE_URL}/${DB_NODE}.json`, {
@@ -1675,8 +1914,16 @@
                 } else {
                     db = normalizeDB(remoteData);
                 }
-
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+                if (albumRes.ok) {
+                    const remoteAlbum = await albumRes.json();
+                    sharedAlbum = Array.isArray(remoteAlbum)
+                        ? remoteAlbum.filter(Boolean)
+                        : (remoteAlbum ? Object.values(remoteAlbum).filter(Boolean) : []);
+                    localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(sharedAlbum));
+                }
+
                 setSyncIndicator('online');
 
                 if (currentUserKey) {
@@ -1684,6 +1931,7 @@
                     renderMyTreeGlobes();
                     populateRecipientSelect();
                     renderAllChats();
+                    renderSharedAlbum();
                     if (isTargetRevealed) updateRevealedTargetInfo();
                 }
             } catch (err) {
@@ -1709,8 +1957,91 @@
             }
         }
 
+        async function syncAlbumToCloud() {
+            localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(sharedAlbum));
+            setSyncIndicator('syncing');
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/${ALBUM_NODE}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sharedAlbum)
+                });
+                if (!res.ok) throw new Error("Album write error");
+                setSyncIndicator('online');
+            } catch (err) {
+                console.warn("Album write error:", err);
+                setSyncIndicator('offline');
+            }
+        }
+
         syncFromCloud();
         setInterval(() => syncFromCloud(true), 10000);
+
+        // ====== НАВИГАЦИЯ ПО ОТДЕЛЬНОМУ РАЗДЕЛУ ФОТОАЛЬБОМА ======
+        function openAlbumScreen() {
+            if (!currentUserKey) return;
+            isAlbumOpen = true;
+            isAlbumSpread = false; // при входе фото аккуратно сложены стопкой
+            document.getElementById('screen-profile').classList.remove('active');
+            document.getElementById('screen-album').classList.add('active');
+
+            const navBtn = document.getElementById('navAlbumBtn');
+            navBtn.classList.add('active-tab');
+            document.getElementById('navAlbumText').innerText = 'Înapoi';
+
+            lastRenderedAlbumHash = "";
+            renderSharedAlbum();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeAlbumScreen() {
+            isAlbumOpen = false;
+            document.getElementById('screen-album').classList.remove('active');
+            if (currentUserKey) {
+                document.getElementById('screen-profile').classList.add('active');
+            } else {
+                document.getElementById('screen-login').classList.add('active');
+            }
+
+            const navBtn = document.getElementById('navAlbumBtn');
+            navBtn.classList.remove('active-tab');
+            document.getElementById('navAlbumText').innerText = 'Album Foto';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleAlbumScreen() {
+            if (!currentUserKey) return;
+            if (isAlbumOpen) {
+                closeAlbumScreen();
+            } else {
+                openAlbumScreen();
+            }
+        }
+
+        function setAlbumSpread(spread) {
+            isAlbumSpread = spread;
+            const grid = document.getElementById('sharedAlbumGrid');
+            const hint = document.getElementById('albumStackHint');
+            const stackBtn = document.getElementById('albumStackBtn');
+            if (!grid) return;
+
+            if (sharedAlbum.length === 0) {
+                grid.classList.remove('is-stacked');
+                if (hint) hint.style.display = 'none';
+                if (stackBtn) stackBtn.style.display = 'none';
+                return;
+            }
+
+            if (isAlbumSpread) {
+                grid.classList.remove('is-stacked');
+                if (hint) hint.style.display = 'none';
+                if (stackBtn) stackBtn.style.display = sharedAlbum.length > 1 ? 'inline-flex' : 'none';
+            } else {
+                grid.classList.add('is-stacked');
+                if (hint) hint.style.display = 'block';
+                if (stackBtn) stackBtn.style.display = 'none';
+            }
+        }
 
         function resetLetterForm() {
             document.getElementById('letterSenderName').value = '';
@@ -1727,7 +2058,7 @@
             if (!imgSrc) return;
             const modal = document.getElementById('photoLightbox');
             document.getElementById('lightboxImg').src = imgSrc;
-            document.getElementById('lightboxCaption').innerText = titleText || "Idee de cadou 🎁";
+            document.getElementById('lightboxCaption').innerText = titleText || "Amintire ✨";
             modal.classList.add('open');
         }
 
@@ -1759,6 +2090,7 @@
                 currentUserKey = loginRaw;
                 isTargetRevealed = false;
                 lastRenderedLettersHash = "";
+                lastRenderedAlbumHash = "";
                 openProfileScreen();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
@@ -1768,9 +2100,14 @@
 
         function openProfileScreen() {
             const user = db[currentUserKey];
+            isAlbumOpen = false;
             document.getElementById('screen-login').classList.remove('active');
+            document.getElementById('screen-album').classList.remove('active');
             document.getElementById('screen-profile').classList.add('active');
             document.getElementById('logoutBtn').style.display = 'inline-flex';
+            document.getElementById('navAlbumBtn').style.display = 'inline-flex';
+            document.getElementById('navAlbumBtn').classList.remove('active-tab');
+            document.getElementById('navAlbumText').innerText = 'Album Foto';
 
             document.getElementById('profileGreeting').innerText = `Profilul lui ${user.displayName}`;
 
@@ -1783,6 +2120,11 @@
             pendingPhotoBase64 = "";
             document.getElementById('wishPhotoInput').value = "";
             document.getElementById('photoLabelText').innerText = "Adaugă Foto";
+
+            pendingAlbumPhotoBase64 = "";
+            document.getElementById('albumPhotoInput').value = "";
+            document.getElementById('albumPhotoLabelText').innerText = "Alege Fotografia";
+
             resetLetterForm();
 
             const giftEl = document.getElementById('svgGiftBox');
@@ -1795,19 +2137,27 @@
             renderMyWishlist();
             renderMyTreeGlobes();
             renderAllChats();
+            renderSharedAlbum();
         }
 
         function logout() {
             currentUserKey = null;
             isTargetRevealed = false;
+            isAlbumOpen = false;
+            isAlbumSpread = false;
             lastRenderedLettersHash = "";
+            lastRenderedAlbumHash = "";
             document.getElementById('loginInput').value = '';
             document.getElementById('passInput').value = '';
             resetLetterForm();
             document.getElementById('hudUnreadBtn').classList.remove('visible');
             document.getElementById('screen-profile').classList.remove('active');
+            document.getElementById('screen-album').classList.remove('active');
             document.getElementById('screen-login').classList.add('active');
             document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('navAlbumBtn').style.display = 'none';
+            document.getElementById('navAlbumBtn').classList.remove('active-tab');
+            document.getElementById('navAlbumText').innerText = 'Album Foto';
         }
 
         // ====== 3. СОХРАНЕНИЕ ДАННЫХ О СЕБЕ ======
@@ -1827,15 +2177,12 @@
         }
 
         // ====== 4. ВИШЛИСТ ======
-        function previewSelectedPhoto(input) {
-            const file = input.files[0];
-            if (!file) return;
+        function compressImageFile(file, maxDim, callback) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 800;
                     let w = img.width;
                     let h = img.height;
                     if (w > h && w > maxDim) {
@@ -1849,12 +2196,20 @@
                     canvas.height = h;
                     const c = canvas.getContext('2d');
                     c.drawImage(img, 0, 0, w, h);
-                    pendingPhotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
-                    document.getElementById('photoLabelText').innerText = "Foto pregătită ✓";
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+        }
+
+        function previewSelectedPhoto(input) {
+            const file = input.files[0];
+            if (!file) return;
+            compressImageFile(file, 800, (base64) => {
+                pendingPhotoBase64 = base64;
+                document.getElementById('photoLabelText').innerText = "Foto pregătită ✓";
+            });
         }
 
         async function addWishItem() {
@@ -1925,7 +2280,162 @@
             });
         }
 
-        // ====== 5. ПЕРСОНАЛЬНАЯ ЕЛКА ======
+        // ====== 4.5 ОБЩИЙ ФОТОАЛЬБОМ (ТОЛЬКО ПОСЛЕ ВХОДА, СТОПКА -> РАСКЛАДКА) ======
+        function previewAlbumPhoto(input) {
+            const file = input.files[0];
+            if (!file) return;
+            compressImageFile(file, 900, (base64) => {
+                pendingAlbumPhotoBase64 = base64;
+                document.getElementById('albumPhotoLabelText').innerText = "Poză pregătită ✓";
+            });
+        }
+
+        async function addAlbumPhoto() {
+            if (!currentUserKey) return;
+            if (!pendingAlbumPhotoBase64) {
+                alert("Alege mai întâi o fotografie!");
+                return;
+            }
+
+            const btn = document.getElementById('albumUploadBtn');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/${ALBUM_NODE}.json`);
+                if (res.ok) {
+                    const remoteAlbum = await res.json();
+                    sharedAlbum = Array.isArray(remoteAlbum)
+                        ? remoteAlbum.filter(Boolean)
+                        : (remoteAlbum ? Object.values(remoteAlbum).filter(Boolean) : []);
+                }
+            } catch (e) {}
+
+            const now = new Date();
+            const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+
+            sharedAlbum.unshift({
+                id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                authorKey: currentUserKey,
+                authorName: db[currentUserKey].displayName,
+                date: dateStr,
+                img: pendingAlbumPhotoBase64
+            });
+
+            pendingAlbumPhotoBase64 = "";
+            document.getElementById('albumPhotoInput').value = "";
+            document.getElementById('albumPhotoLabelText').innerText = "Alege Fotografia";
+
+            lastRenderedAlbumHash = "";
+            renderSharedAlbum();
+            await syncAlbumToCloud();
+
+            btn.disabled = false;
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+            }
+        }
+
+        async function deleteAlbumPhoto(photoId) {
+            if (!currentUserKey) return;
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/${ALBUM_NODE}.json`);
+                if (res.ok) {
+                    const remoteAlbum = await res.json();
+                    sharedAlbum = Array.isArray(remoteAlbum)
+                        ? remoteAlbum.filter(Boolean)
+                        : (remoteAlbum ? Object.values(remoteAlbum).filter(Boolean) : []);
+                }
+            } catch (e) {}
+
+            sharedAlbum = sharedAlbum.filter(p => !(p.id === photoId && p.authorKey === currentUserKey));
+            lastRenderedAlbumHash = "";
+            renderSharedAlbum();
+            await syncAlbumToCloud();
+        }
+
+        function renderSharedAlbum() {
+            const grid = document.getElementById('sharedAlbumGrid');
+            const countEl = document.getElementById('albumCountText');
+            if (!grid) return;
+
+            const currentHash = sharedAlbum.map(p => p.id).join('|') + ':' + (currentUserKey || '');
+            if (currentHash === lastRenderedAlbumHash) return;
+            lastRenderedAlbumHash = currentHash;
+
+            if (countEl) {
+                countEl.innerText = sharedAlbum.length === 1 ? '1 poză' : `${sharedAlbum.length} poze`;
+            }
+
+            grid.innerHTML = '';
+
+            if (sharedAlbum.length === 0) {
+                setAlbumSpread(false);
+                grid.innerHTML = `<p style="color:#94a3b8; font-size:13.5px; grid-column:1/-1; text-align:center; padding:26px 0;">Albumul este gol deocamdată. Fii primul care adaugă o poză! 📸</p>`;
+                return;
+            }
+
+            // Смещения и углы для эффекта живой стопки полароидов
+            const stackOffsets = [
+                { x: 0, y: 0, r: -1.5 },
+                { x: 8, y: -5, r: 4.5 },
+                { x: -9, y: 4, r: -5.5 },
+                { x: 5, y: 7, r: 2.8 },
+                { x: -6, y: -7, r: -3.2 },
+                { x: 11, y: 2, r: 6.2 },
+                { x: -10, y: -2, r: -6.5 }
+            ];
+
+            sharedAlbum.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'polaroid-card';
+
+                const off = stackOffsets[idx % stackOffsets.length];
+                card.style.setProperty('--sx', `${off.x}px`);
+                card.style.setProperty('--sy', `${off.y}px`);
+                card.style.setProperty('--sr', `${off.r}deg`);
+                card.style.zIndex = sharedAlbum.length - idx;
+                card.style.animationDelay = `${Math.min(idx * 0.04, 0.35)}s`;
+
+                card.onclick = () => {
+                    if (!isAlbumSpread) {
+                        setAlbumSpread(true);
+                    } else {
+                        openPhotoLightbox(item.img, `${item.authorName} • ${item.date || ''}`);
+                    }
+                };
+
+                if (currentUserKey && item.authorKey === currentUserKey) {
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'polaroid-del-btn';
+                    delBtn.title = 'Șterge poza';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    delBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteAlbumPhoto(item.id);
+                    };
+                    card.appendChild(delBtn);
+                }
+
+                const photoWrap = document.createElement('div');
+                photoWrap.className = 'polaroid-photo-wrap';
+                photoWrap.innerHTML = `<img src="${item.img}" alt="Album photo" loading="lazy" decoding="async">`;
+                card.appendChild(photoWrap);
+
+                const meta = document.createElement('div');
+                meta.className = 'polaroid-meta';
+                meta.innerHTML = `
+                    <span class="polaroid-author"><i class="fa-solid fa-heart"></i> ${escapeHtml(item.authorName)}</span>
+                    <span>${escapeHtml(item.date || '')}</span>
+                `;
+                card.appendChild(meta);
+
+                grid.appendChild(card);
+            });
+
+            setAlbumSpread(isAlbumSpread);
+        }
+
+        // ====== 5. ПЕРСОНАЛЬНАЯ ЕЛКА (С ОДНОРАЗОВОЙ ПЕРЕЗАПИСЬЮ ДЛЯ SANECIKA -> BOGDAN) ======
         function populateRecipientSelect() {
             const sel = document.getElementById('letterRecipient');
             const sendBtn = document.getElementById('sendGlobeBtn');
@@ -1938,12 +2448,22 @@
                 if (key === currentUserKey) return;
 
                 const recipientLetters = db[key].letters || [];
-                const alreadyPlaced = recipientLetters.some(l => l.senderKey === currentUserKey);
-                if (alreadyPlaced) return;
+                const existingIdx = recipientLetters.findIndex(l => l.senderKey === currentUserKey);
+
+                const canOneTimeRewrite = (
+                    currentUserKey === 'sanecika' &&
+                    key === 'bogdan' &&
+                    existingIdx !== -1 &&
+                    !recipientLetters[existingIdx].rewrittenOnce
+                );
+
+                if (existingIdx !== -1 && !canOneTimeRewrite) return;
 
                 const opt = document.createElement('option');
                 opt.value = key;
-                opt.innerText = `Bradul lui ${db[key].displayName}`;
+                opt.innerText = canOneTimeRewrite
+                    ? `Bradul lui ${db[key].displayName} (Rescrie o singură dată ✏️)`
+                    : `Bradul lui ${db[key].displayName}`;
                 sel.appendChild(opt);
                 availableCount++;
             });
@@ -1996,17 +2516,32 @@
                 }
             } catch (e) {}
 
-            if (db[toKey].letters.some(l => l.senderKey === currentUserKey)) {
+            const existingIdx = db[toKey].letters.findIndex(l => l.senderKey === currentUserKey);
+            const canOneTimeRewrite = (
+                currentUserKey === 'sanecika' &&
+                toKey === 'bogdan' &&
+                existingIdx !== -1 &&
+                !db[toKey].letters[existingIdx].rewrittenOnce
+            );
+
+            if (existingIdx !== -1 && !canOneTimeRewrite) {
                 populateRecipientSelect();
                 return;
             }
 
-            db[toKey].letters.push({
+            const newLetterObj = {
                 senderKey: currentUserKey,
                 from: fromName,
                 color: selectedOrbColor,
                 text: msgText
-            });
+            };
+
+            if (canOneTimeRewrite) {
+                newLetterObj.rewrittenOnce = true;
+                db[toKey].letters[existingIdx] = newLetterObj;
+            } else {
+                db[toKey].letters.push(newLetterObj);
+            }
 
             await syncUserToCloud(toKey);
 
@@ -2340,7 +2875,7 @@
         });
 
         // ====== 9. РЕЖИМЫ ГИРЛЯНДЫ И МЕТЕЛЬ ======
-        let garlandMode = 0; // 0: Normal, 1: Party, 2: Stinse
+        let garlandMode = 0;
         let isBlizzard = false;
 
         function cycleGarlandMode() {
@@ -2464,6 +2999,7 @@
         }
 
         function scrollToUnreadChat() {
+            if (isAlbumOpen) closeAlbumScreen();
             const { mySantaUnread, targetUnread } = getUnreadCounts();
             if (mySantaUnread > 0) {
                 document.getElementById('mySantaChatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
